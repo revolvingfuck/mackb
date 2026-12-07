@@ -4175,6 +4175,8 @@ const TRADERS = {
 };
 
 // ---- Runes ----------------------------------------------------------------
+// Three slots, plus Kindred, which is always on and cannot be taken off. A rune with `slots: 2`
+// takes two of the three (its second slot holds '+key'; see settleRunes in the template).
 // Three can be worn at a time, plus Kindred, which is always on and cannot be
 // taken off. A rune only ever comes from one rare enemy, once.
 //
@@ -4216,10 +4218,13 @@ const RUNES = {
     hook: 'parry', parry: { window: .34, stagger: 16, counter: .8, half: .5 },
     note: 'A sliver of pale stone the Raider Captain wore on a cord, cold on the warmest night. Press F (or the button) as a blow comes in: a blade or claw is turned aside and answered; a shot or a crushing blow, only half lands. Shadow magic goes straight through it.'
   },
-  blink: {
-    name: 'Blink', from: 'glimmerman',
-    hook: 'evade', evade: { window: .42, chance: .65 },
-    note: 'When the hair stands up on his neck, a quick step sideways. A chance to slip an ambush before it starts.'
+  // Two of the three slots. When the '!' goes up over Clive before a random fight, Space (the pad's B or RT,
+  // or a tap) inside `window` seconds and the fight never happens. Scripted fights, bosses and lairs have no '!'.
+  // It is what Blink was (Mack, Nov 30): Blink's key in an old save becomes this one (save.js, the runes section).
+  moonstep: {
+    name: 'Moonlight Step', short: 'Moonstep', from: 'glimmerman', slots: 2,
+    hook: 'skip', skip: { window: .3 },
+    note: 'Takes two slots. A shard of the Glimmerman that never quite holds still, cold as moonlight off water. When the hair stands up on his neck and the ! goes up, press Space (or B) at once and Clive steps through the light and is somewhere else. Whatever was coming finds nobody there. It only works on chance meetings, never on a fight that was waiting for him.'
   },
   sunfire: {
     name: 'Sunfire', from: 'farley', needs: { weapon: 'estoc' },
@@ -4476,7 +4481,7 @@ const ENEMIES = {
     name: 'Glimmerman', tier: 'rare', level: 11, art: 'glimmerman', width: .34,
     hp: 457, dmg: [16, 25], miss: .18, agility: 16, armour: 1.2, poise: 60, xp: 300, tags: ['spirit'],
     res: { pierce: 1, ballistic: .85, blunt: .9 }, mat: { silver: 1.3 },
-    rune: 'blink', unique: true,
+    rune: 'moonstep', unique: true,
     intro: 'The air in the passage bends, like heat off a stove. Then it has teeth.',
     moves: [
       // gone for a few seconds at a time: nothing lands until it is back. A burning hit drags it out early
@@ -4498,7 +4503,7 @@ const ENEMIES = {
       { id: 'salts', kind: 'special', behaviour: 'salts', mind: true }
     ]
   },
-  // Donald, Farley's officer. Fights beside him, both on the field at once, in the mine (minefarley).
+  // Donald, Farley's officer. Fights beside him, both on the field at once, in the mine (minefarley) and in the Antler Pass room (passfarley).
   // Numbers are PLACEHOLDER.
   acolyte: {
     name: 'Donald', proper: true, tier: 'elite', level: 10, art: 'acolyte', width: .3,
@@ -4652,6 +4657,8 @@ const ENCOUNTERS = {
   westwolf:    { waves: ['wolf'] },
   westwolves:  { waves: ['wolf', 'wolf', 'wolf'] },
   westvamp:    { waves: ['vamp'] },
+  // The Glimmerman (pays Moonlight Step): now and then a fight in the Deadfall Woods is this instead (WOODS_GLIMMER), until it is killed
+  westglimmer: { waves: ['glimmerman'] },
   passghouls2: { waves: ['ghoul', 'ghoul'] },
   passshaman:  { waves: ['shaman'] },
   passroom1:   { waves: ['ghoul', 'ghoul', 'shaman'], noRun: true,
@@ -4662,9 +4669,9 @@ const ENCOUNTERS = {
     outcomes: { win: { flags: { passRoom2: true } } } },
   // Farley and his acolyte fight side by side in the mine (minefarley). Beat Farley quickly and the Wendigo sleeps on; take too long
   // and the noise brings it down, and the way to the valley with it.
-  // Farley alone in the canyon (if he was not already put down in the mine)
-  passfarley: { waves: ['farley'], noRun: true, par: { seconds: 200 },
-    intro: '"Clive. The Order sends its regards, and its regrets." He came alone. He thinks that is enough.',
+  // Farley and Donald in the canyon room, both on the field at once, as in the mine (if Farley was not already put down there)
+  passfarley: { waves: [['acolyte', 'farley']], noRun: true, par: { seconds: 200 },
+    intro: '"Clive. The Order sends its regards, and its regrets." The young one draws first.',
     outcomes: {
       quick: { rune: 'sunfire', flags: { farleyDead: true, escapedPass: true } },
       slow:  { flags: { farleyDead: true, wendigoWoke: true, valleyLost: true }, chain: 'wendigoambush' }
@@ -4714,6 +4721,9 @@ const DROPS = {
   acolyte:  { loot: [{ item: 'medicaine', p: .5 }] },
   wendigo:  { trophy: { item: 'whitepelt', p: 1 } }
 };
+
+// the chance a random fight in the West Wild's woods is the Glimmerman instead, while it lives
+const WOODS_GLIMMER = .08;
 
 // The story's switches, all of them, so a save made today has room for the
 // chapters that are not built yet. Nothing outside the story should invent one.
@@ -5938,8 +5948,11 @@ function registerGameSections(G) {
   registerSection({ key: 'runes',
     defaults: () => ({ owned: {}, equipped: Array(RUNE_SLOTS).fill(null) }),
     dump: () => ({ owned: G.runes.owned, equipped: G.runes.equipped }),
-    load: d => { refill(G.runes.owned, d.owned); G.runes.equipped.length = 0; G.runes.equipped.push(...d.equipped); },
+    load: d => { refill(G.runes.owned, d.owned); G.runes.equipped.length = 0; G.runes.equipped.push(...d.equipped); if (typeof settleRunes === 'function') settleRunes(); },
     clean: d => {
+      // Blink is Moonlight Step now: an old save's Blink, owned or worn, is Moonlight Step
+      if (isPlain(d.owned) && d.owned.blink) { d.owned.moonstep = true; delete d.owned.blink; }
+      if (Array.isArray(d.equipped)) d.equipped = d.equipped.map(k => k === 'blink' ? 'moonstep' : k);
       keepKnown(d.owned, RUNES);
       d.equipped = Array.from({ length: RUNE_SLOTS }, (_, i) => { const k = d.equipped[i]; return k && d.owned[k] && !RUNES[k].fixed ? k : null; });
     } });
@@ -7564,6 +7577,24 @@ async function createKit(opts = {}) {
         const id = variant + '|' + k + '|' + Math.floor(x / 48) + ',' + Math.floor(z / 48); (L[id] = L[id] || []).push({ m: new THREE.Matrix4().compose(_p, _q, _s), tint, anchor });
       },
       count() { return Object.values(L).reduce((s, l) => s + l.length, 0); },
+      bounds() {
+        const all = [];
+        for (const [id, list] of Object.entries(L)) { const k = id.split('|')[1]; for (const p of list) all.push(ROCKS[k].geo.boundingBox.clone().applyMatrix4(p.m)); }
+        return all;
+      },
+      // drop any rock for which keep(box, kind, rec) is false; anchored rocks always stay
+      cull(keep) {
+        let dropped = 0;
+        for (const [id, list] of Object.entries(L)) {
+          const k = id.split('|')[1], next = [];
+          for (const p of list) {
+            const b = ROCKS[k].geo.boundingBox.clone().applyMatrix4(p.m);
+            if (p.anchor || keep(b, k, p)) next.push(p); else dropped++;
+          }
+          if (next.length) L[id] = next; else delete L[id];
+        }
+        return dropped;
+      },
       /* nothing floats: each rock must touch the ground or rest on a rock below it; otherwise it is stretched down to the ground or dropped */
       ground(H, { tol = .35, maxStretch = 2.2 } = {}) {
         const all = []; for (const [id, list] of Object.entries(L)) { const k = id.split('|')[1]; for (const p of list) { const b = ROCKS[k].geo.boundingBox.clone().applyMatrix4(p.m); all.push({ id, p, b, k }); } }
@@ -7585,7 +7616,7 @@ async function createKit(opts = {}) {
         return { dropped, stretched };
       },
       build(parent) { const out = [];
-        for (const [id, list] of Object.entries(L)) { const [variant, k] = id.split('|');
+        for (const [id, list] of Object.entries(L)) { if (!list.length) continue; const [variant, k] = id.split('|');
           const im = new THREE.InstancedMesh(ROCKS[k].geo, rockMat(variant, k), list.length); const c = new THREE.Color();
           list.forEach((p, i) => { im.setMatrixAt(i, p.m); c.setRGB(p.tint, p.tint * (.97 + R() * .05), p.tint * (.95 + R() * .08)); im.setColorAt(i, c); });
           im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); parent.add(im); out.push(im); }
@@ -8059,8 +8090,8 @@ async function createWestWild(opts = {}) {
     rampW:   C([-38, 176, .2], [-36, 140, 5.2], [5.5, 5.5], 6, 3, .1, .3),
     woodsB:  C([-15, 105, 6], [15, 55, 6.5], [46, 50], 18, 9),
     woodsC:  C([15, 55, 6.5], [5, 20, 7], [50, 30], 20, 9),
-    canyonA: C([5, 20, 7], [0, -12, 7.5], [30, 14], 24, 6, .7, 1.5),
-    canyonB: C([0, -12, 7.5], [-2, -40, 8], [14, 12], 26, 4, .5, 1),
+    canyonA: C([5, 20, 7], [0, -12, 7.5], [30, 14], 16, 6, .7, 1.5),
+    canyonB: C([0, -12, 7.5], [-2, -40, 8], [14, 12], 16, 4, .5, 1),
     feeder:  C([-2, -62, 33.2], [-12, -115, 34], [4.5, 6], 10, 4, .2, .5),
     passA:   C([8, -50, 8.5], [22, -63, 9], [6, 6], 13, 3, .2, .4),
     passB:   C([22, -63, 9], [40, -80, 11], [6, 6.5], 12, 3, .2, .4),
@@ -8233,25 +8264,25 @@ async function createWestWild(opts = {}) {
   // shelf ledges between the little falls: long flat slabs whose front edge is the lip
   const SHELF_SLABS = [];
   // cascade ledges + cave mouth framing on the cave-mouth face
-  P.place('b', -2, 24.6 - 3.2, zLip + 1.6, Math.PI / 2, 3.4, 3.2 / SZ('b').y, 2.2, { variant: 'swirl', tint: 1 });
-  P.place('b', 0, 15.6 - 3.2, zLip + 4.2, Math.PI / 2, 4.2, 3.2 / SZ('b').y, 2.6, { variant: 'swirl', tint: 1 });
-  P.place('c', -9, 7, zLip + 1, 0, 4, 26 / SZ('c').y, 3, { variant: 'swirl', tint: .95 });
-  P.place('c', 15, 7, zLip + 3, 0, 4.5, 26 / SZ('c').y, 3.4, { variant: 'swirl', tint: .95 });
-  for (const [x, w] of [[-16.5, 3.4], [17.5, 3.6], [-15, 2.6]]) { const zf = FACE(x); P.place('c', x, 7.2, zf + 1.2, R() * TAU, w / 3.2 * 1.3, 27 / SZ('c').y, 1.4, { variant: 'swirl', tint: .9 + R() * .1 }); }
+  P.place('b', -2, 24.6 - 3.2, zLip + 1.6, Math.PI / 2, 3.4, 3.2 / SZ('b').y, 2.2, { variant: 'swirl', tint: 1, anchor: true });
+  P.place('b', 0, 15.6 - 3.2, zLip + 4.2, Math.PI / 2, 4.2, 3.2 / SZ('b').y, 2.6, { variant: 'swirl', tint: 1, anchor: true });
+  P.place('c', -9, 7, zLip + 1, 0, 4, 26 / SZ('c').y, 3, { variant: 'swirl', tint: .95, anchor: true });
+  P.place('c', 15, 7, zLip + 3, 0, 4.5, 26 / SZ('c').y, 3.4, { variant: 'swirl', tint: .95, anchor: true });
+  for (const [x, w] of [[-16.5, 3.4], [17.5, 3.6], [-15, 2.6]]) { const zf = FACE(x); P.place('c', x, 7.2, zf + 1.2, R() * TAU, w / 3.2 * 1.3, 27 / SZ('c').y, 1.4, { variant: 'swirl', tint: .9 + R() * .1, anchor: true }); }
   const MOUTHS = [[-12, 8, 4.5, 5.5], [-8.5, 15.8, 3.2, 3.6], [-13, 24.8, 3, 3.4], [12.5, 16, 3.4, 4], [7, 24.8, 2.8, 3.2]];
   for (const [x, y, w, h] of MOUTHS) { const zf = (() => { for (let s = 0; s < 30; s += .3) { const z = -38 - s; if (H(x, z) > y + h * .7) return z; } return zLip; })();
-    const zm = (() => { for (let s = 0; s < 30; s += .2) { const z = -38 - s; if (H(x, z) > y + .2) return z; } return zf; })(); K.caveMouth(world, x, y, zm + .25, 0, { w, h, depth: .5 }); P.place('d', x - w * .62, y - .4, zf + .2, R() * TAU, .9, (h + .8) / SZ('d').y, .9, { variant: 'swirl', tint: .9 }); P.place('d', x + w * .62, y - .4, zf + .2, R() * TAU, .9, (h + .8) / SZ('d').y, .9, { variant: 'swirl', tint: .9 });
+    const zm = (() => { for (let s = 0; s < 30; s += .2) { const z = -38 - s; if (H(x, z) > y + .2) return z; } return zf; })(); K.caveMouth(world, x, y, zm + .25, 0, { w, h, depth: .5 }); P.place('d', x - w * .62, y - .4, zf + .2, R() * TAU, .9, (h + .8) / SZ('d').y, .9, { variant: 'swirl', tint: .9, anchor: true }); P.place('d', x + w * .62, y - .4, zf + .2, R() * TAU, .9, (h + .8) / SZ('d').y, .9, { variant: 'swirl', tint: .9, anchor: true });
  }
   // hidden passage: framed like the other mouths, roofed for its first stretch so the camera can't see down into it
-  P.place('d', 1.4, 7.6, -49, 0, 1.1, 8 / SZ('d').y, 1.1, { variant: 'swirl' }); P.place('d', 15.6, 7.6, -52, 0, 1.1, 8 / SZ('d').y, 1.1, { variant: 'swirl' });
+  P.place('d', 1.4, 7.6, -49, 0, 1.1, 8 / SZ('d').y, 1.1, { variant: 'swirl', anchor: true }); P.place('d', 15.6, 7.6, -52, 0, 1.1, 8 / SZ('d').y, 1.1, { variant: 'swirl', anchor: true });
   // grotto halls: arches spanning the lower hall and the gallery
   // (no roof arches: every rock stands on the ground)
   // islands splitting the great step
-  for (const I of ISLANDS) { P.place('a', I.x, 21.5, I.z, R() * TAU, 3.2, 2 / SZ('a').y, 3, { variant: 'frost' }); P.place('c', I.x + 1.2, 20.6, I.z + 1.6, R() * TAU, 2.2, 2.4 / SZ('c').y, 2.2, { variant: 'frost' }); }
+  for (const I of ISLANDS) { P.place('a', I.x, 21.5, I.z, R() * TAU, 3.2, 2 / SZ('a').y, 3, { variant: 'frost', anchor: true }); P.place('c', I.x + 1.2, 20.6, I.z + 1.6, R() * TAU, 2.2, 2.4 / SZ('c').y, 2.2, { variant: 'frost', anchor: true }); }
   // the descent: lintel stones over the stair where it enters the mountain
   const DESC_END = new THREE.Vector3(19, 34, -335);
-  P.place('c', 15.2, 33.4, -328, 0, 1.6, 9 / SZ('c').y, 1.6, { variant: 'dry', tint: .8 }); P.place('c', 22.6, 33.6, -329, 0, 1.6, 9 / SZ('c').y, 1.6, { variant: 'dry', tint: .8 });
-  P.place('b', 19, 42.2, -328.6, Math.PI / 2, 2, 1.1 / SZ('b').y * 2, 2.2, { variant: 'dry', tint: .85 });
+  P.place('c', 15.2, 33.4, -328, 0, 1.6, 9 / SZ('c').y, 1.6, { variant: 'dry', tint: .8, anchor: true }); P.place('c', 22.6, 33.6, -329, 0, 1.6, 9 / SZ('c').y, 1.6, { variant: 'dry', tint: .8, anchor: true });
+  P.place('b', 19, 42.2, -328.6, Math.PI / 2, 2, 1.1 / SZ('b').y * 2, 2.2, { variant: 'dry', tint: .85, anchor: true });
 
   /* ───────────────────────── 1 · little falls + basin ───────────────────────── */
   water([-50, 132, 40, 200], -.35, SHELF_LIP.map(([x, z]) => [x, z + 3, 4]), () => [.05, .12]);
@@ -8432,6 +8463,65 @@ async function createWestWild(opts = {}) {
   K.drift(world, -5, gridH(-5, 90) + 1, 90, { n: 90, w: 70, h: 12, color: 0x8a6a3a, size: .15, fall: .5 });
   /* build the rock instances last so every placement above is included */
   const GROUNDING = P.ground(gridH);
+  /* rocks dressed the cliffs, then settled onto the ground, and in doing so a lot of them
+     sat in the walking lane: the pale stairs and the canyon floor ran through solid slabs.
+     After they settle, any rock that occupies the route's walking volume is dropped. Wide
+     valleys (the woods, the meadow, the plateau) only keep a centre lane clear, so the
+     dressing at the sides, and the meadow itself, stay as they were. Narrow corridors and
+     every stair are cleared across their full width, with a little extra so the treads show. */
+  const STAIR_SET = new Set(STAIRS);
+  function spineAt(x, z) {
+    let best = 1e9, floor = gridH(x, z);
+    for (const s of SEGS) {
+      const ax = s.a[0], az = s.a[1], vx = s.b[0] - ax, vz = s.b[1] - az, l2 = vx * vx + vz * vz || 1e-6;
+      const t = clamp(((x - ax) * vx + (z - az) * vz) / l2, 0, 1);
+      const d = Math.hypot(ax + vx * t - x, az + vz * t - z);
+      const hw = lerp(s.hw[0], s.hw[1], t);
+      const clearHw = (STAIR_SET.has(s) || s === SEG.rampW || hw <= 12) ? hw + 1.7 : Math.min(hw, 6.2);
+      const open = d - clearHw;
+      if (open < best) best = open;
+    }
+    if (inLF(x, z, 1.4)) {
+      const d = distPoly([[LFS.a[0], LFS.a[1] + 2], [LFS.b[0], LFS.b[1] - 2.5]], x, z).d;
+      const open = d - (LFS.w / 2 + 1.4);
+      if (open < best) best = open;
+    }
+    return { open: best, floor };
+  }
+  const WALK_H = 3.2;
+  function rockHitsSpine(b) {
+    const x0 = b.min.x, x1 = b.max.x, z0 = b.min.z, z1 = b.max.z;
+    const nx = Math.max(2, Math.ceil((x1 - x0) / 1.1)), nz = Math.max(2, Math.ceil((z1 - z0) / 1.1));
+    for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) {
+      const x = x0 + (x1 - x0) * i / nx, z = z0 + (z1 - z0) * j / nz;
+      const s = spineAt(x, z);
+      if (s.open < 0 && b.max.y > s.floor - .35 && b.min.y < s.floor + WALK_H) return true;
+    }
+    return false;
+  }
+  const pathRocksDropped = P.cull(b => !rockHitsSpine(b));
+
+  const ROCK_BOXES = P.bounds();
+  const RCELL = 8, RHASH = new Map();
+  const rkey = (i, j) => i + ',' + j;
+  for (const b of ROCK_BOXES) {
+    const i0 = Math.floor(b.min.x / RCELL), i1 = Math.floor(b.max.x / RCELL);
+    const j0 = Math.floor(b.min.z / RCELL), j1 = Math.floor(b.max.z / RCELL);
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+      const k = rkey(i, j); if (!RHASH.has(k)) RHASH.set(k, []); RHASH.get(k).push(b);
+    }
+  }
+  function rockTop(x, z) {
+    let top = -1e9;
+    const i = Math.floor(x / RCELL), j = Math.floor(z / RCELL);
+    for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+      for (const b of RHASH.get(rkey(i + di, j + dj)) || []) {
+        if (x >= b.min.x && x <= b.max.x && z >= b.min.z && z <= b.max.z) top = Math.max(top, b.max.y);
+      }
+    }
+    return top;
+  }
+
   const ROCK_MESHES = P.build(world); const ROOF_MESHES = ROOF.build(roofGroup);
   ROOF_MESHES.forEach(m => { m.userData.roof = true; });
 
@@ -8669,6 +8759,7 @@ async function createWestWild(opts = {}) {
   function toLocal(x, z) { world.updateMatrixWorld(); _v.set(x, 0, z); world.worldToLocal(_v); return [_v.x, _v.z]; }
   const groundH = (x, z) => { const g = gridH(x, z), S = LF_STAIR.surf(x, z); return S ? lerp(g, S.y, S.w) : g; };
   function heightAt(x, z) { const [lx, lz] = toLocal(x, z); _v.set(lx, groundH(lx, lz), lz); world.localToWorld(_v); return _v.y; }
+  function occluderHeight(x, z) { const [lx, lz] = toLocal(x, z); _v.set(lx, Math.max(groundH(lx, lz), rockTop(lx, lz)), lz); world.localToWorld(_v); return _v.y; }
   function blockedLocal(x, z) {
     if (x < GX0 + 3 || x > GX0 + NX * STEP - 3 || z < GZ0 + 3 || z > GZ0 + NZ * STEP - 3) return true;
     const e = .7, gx = gridH(x + e, z) - gridH(x - e, z), gz = gridH(x, z + e) - gridH(x, z - e); if (Math.hypot(gx, gz) / (2 * e) > .95 && !onStairs(x, z) && !inLF(x, z, -.35)) return true;
@@ -8696,8 +8787,8 @@ async function createWestWild(opts = {}) {
 
   if (O.position) world.position.copy(O.position); if (O.scale) world.scale.setScalar(O.scale);
   return { group: world, atmosphere: ATM ? ATM.group : null, lights: LIGHTS ? LIGHTS.group : null, roofs: ROOF_MESHES, terrainMesh: TERRAIN,
-    update, heightAt, isBlocked, spots, links, setMood, mood, uniforms: K.U, colliders: COLL, dispose,
-    info: { lfCave: { x: LF_CAVE.x, y: LF_CAVE.y, z: LF_CAVE.z, yaw: LF_CAVE.yaw }, grounding: GROUNDING, rocks: P.count(), roofs: ROOF.count(), trees: spruce.length, snags: snags.length, logs: logs.length, tufts: tuftL.length, littleFalls: LITTLE.length, stepFalls: LIP.length, lfStairSteps: LF_STAIR.steps } };
+    update, heightAt, occluderHeight, isBlocked, spots, links, setMood, mood, uniforms: K.U, colliders: COLL, dispose,
+    info: { lfCave: { x: LF_CAVE.x, y: LF_CAVE.y, z: LF_CAVE.z, yaw: LF_CAVE.yaw }, grounding: GROUNDING, rocks: P.count(), pathRocksDropped, roofs: ROOF.count(), trees: spruce.length, snags: snags.length, logs: logs.length, tufts: tuftL.length, littleFalls: LITTLE.length, stepFalls: LIP.length, lfStairSteps: LF_STAIR.steps } };
 }
 
 return {createWestWild}; })();
@@ -9332,7 +9423,23 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const kit = Object.assign(clone(START_KIT), { fresh: {} });   // fresh: picked up and not yet looked at
 // Three runes worn, plus Kindred, which is never off
 const runes = { owned: {}, equipped: Array(RUNE_SLOTS).fill(null) };
-const wornRunes = () => ['kindred', ...runes.equipped.filter(Boolean)];
+// A slot can hold '+key': the second slot of a rune that takes two (RUNES[key].slots). It is not a rune of its own.
+const RUNE_HELD = '+';
+const heldSlot = k => typeof k === 'string' && k[0] === RUNE_HELD;
+const wornRunes = () => ['kindred', ...runes.equipped.filter(k => k && !heldSlot(k))];
+const runeSlotsOf = k => (k && RUNES[k] && RUNES[k].slots) || 1;
+// Put every wide rune's second slot where it belongs: the next free slot after it. No room, and it comes off.
+function settleRunes() {
+  const E = runes.equipped;
+  for (let i = 0; i < E.length; i++) if (heldSlot(E[i]) || (E[i] && !RUNES[E[i]])) E[i] = null;
+  for (let i = 0; i < E.length; i++) {
+    const k = E[i]; if (!k || heldSlot(k)) continue;
+    let need = runeSlotsOf(k) - 1;
+    for (let d = 1; d < E.length && need > 0; d++) { const j = (i + d) % E.length; if (!E[j]) { E[j] = RUNE_HELD + k; need--; } }
+    if (need > 0) { E[i] = null; for (let j = 0; j < E.length; j++) if (E[j] === RUNE_HELD + k) E[j] = null; }
+  }
+}
+const runeShort = k => { const R = RUNES[heldSlot(k) ? k.slice(1) : k]; return R ? R.short || R.name.split(' ')[0] : ''; };
 // Who is with Clive (with), who fights beside him (ally), and where the rest are (at)
 const roster = { ally: 'b', with: { b: true }, at: {} };
 const ownedWeapons = who => CHARS[who].weapons.filter(k => kit.has[k]);
@@ -10421,15 +10528,27 @@ function pick() {
   toast(`Picked ${ITEMS[h.kind].name.toLowerCase()}. ${inv[h.kind]} in the pack.`);
 }
 function toast(s) { ui.toast = s; ui.toastT = 2.4; }
-// Blink: when the hair stands up on his neck, a quick step sideways. One try an alarm.
-function blinkPress() {
-  const B = RUNES.blink.evade;
-  if (!wornRunes().includes('blink') || !ui.alarm || ui.alarm.tried) return;
-  ui.alarm.tried = true;
-  if (ui.alarm.t <= B.window && Math.random() < B.chance) {
+// The '!' before a random fight: how long it is up, then the fight
+const ALARM_T = .72;
+// A random fight is coming: the '!' goes up over Clive first. id: the fight (none on the flats, where it is rolled as it starts)
+function raiseAlarm(id) { ui.alarm = { t: 0, id: id || null }; keys.clear(); touch = null; }
+// The '!' is up: it runs out, and the fight comes
+function tickAlarm(dt) { ui.alarm.t += dt; if (ui.alarm.t > ALARM_T) startEncounter(ui.alarm.id); }
+// Moonlight Step is worn and the '!' has only just gone up: the press that skips the fight
+const moonStepOpen = () => !!(ui.alarm && !ui.alarm.tried && wornRunes().includes('moonstep') && ui.alarm.t <= RUNES.moonstep.skip.window);
+// Space (or B) while the '!' is up. Moonlight Step: inside the window, the fight never happens. One try a '!'.
+function alarmPress() {
+  if (!ui.alarm || ui.alarm.tried) return;
+  if (wornRunes().includes('moonstep')) {      // (nothing else answers the '!')
+    const ok = moonStepOpen();
+    ui.alarm.tried = true;
+    if (!ok) { toast('Not quick enough.'); return; }
     ui.alarm = null; enc.walked = 0; enc.next = nextFightAt(where.zone);
-    toast('A quick step sideways. Whatever it was goes past.');
-  } else toast('Not quick enough.');
+    ui.moonCue = { at: performance.now() };
+    stats.moonSteps = (stats.moonSteps || 0) + 1;
+    toast('Moonlight Step. Whatever it was finds nobody there.');
+    return;
+  }
 }
 // Supplies. Some only make sense in a fight, one only outside of one.
 function useSupply(key, who) {
@@ -10527,7 +10646,7 @@ function onKey(e) {
     return;
   }
   if (e.code === 'KeyF' && !e.repeat) { if (!dorothy.riding && !fade) pick(); return; }
-  if (e.code === 'Space' && ui.alarm) { if (!e.repeat) blinkPress(); e.preventDefault(); return; }
+  if (e.code === 'Space' && ui.alarm) { if (!e.repeat) alarmPress(); e.preventDefault(); return; }
   if (e.code === 'Escape' && ui.dialog) { ui.dialog = null; return; }
   if (e.pad) return;                    // the stick walks him; it holds no keys down
   if (map[e.code]) { keys.add(map[e.code]); e.preventDefault(); }
@@ -10580,7 +10699,7 @@ cv.addEventListener('pointerdown', e => {
     if (e.pointerType !== 'mouse') { c.touchFire = true; c.firePtr = e.pointerId; grab(e); }
     return;
   }
-  if (ui.alarm && e.pointerType !== 'mouse') { blinkPress(); return; }
+  if (ui.alarm && e.pointerType !== 'mouse') { alarmPress(); return; }
   if (e.pointerType !== 'mouse') { touch = { ox:e.clientX, oy:e.clientY, x:e.clientX, y:e.clientY }; grab(e); }
 });
 cv.addEventListener('pointermove', e => {
@@ -10674,7 +10793,7 @@ function pollPad(dt) {
     const timed = battle && !talk && (battle.cutin || battle.shot || (battle.lunge && battle.lunge.parry));
     padKey(scene !== 'game' ? 'Enter' : timed || chase || (ui.alarm && afoot()) ? 'Space' : afoot() ? 'KeyE' : 'Enter');
   }
-  if (padHit(PAD.b)) padKey('Escape');
+  if (padHit(PAD.b)) padKey(ui.alarm && afoot() && wornRunes().includes('moonstep') ? 'Space' : 'Escape');   // B: Moonlight Step's press
   if (padHit(PAD.x)) padKey(interior && interior.trade ? 'KeyX' : 'KeyF');
   if (interior && interior.trade && (padHit(PAD.lb) || padHit(PAD.rb))) padKey('KeyQ');   // the trader's two tabs
   if (padHit(PAD.start) && scene !== 'game') padKey('Enter');
@@ -10789,9 +10908,14 @@ function partyTabs() {
 const partyHere = () => ['clive', ...Object.keys(roster.with).filter(k => roster.with[k])];
 // A rune slot steps through what is owned and not already worn, then empty
 function cycleRune(i) {
-  const free = Object.keys(runes.owned).filter(k => !RUNES[k].fixed && (!runes.equipped.includes(k) || runes.equipped[i] === k));
+  const E = runes.equipped;
+  if (heldSlot(E[i])) i = E.indexOf(E[i].slice(1));            // a wide rune's second slot: change the rune itself
+  const cur = E[i], room = E.filter((k, j) => j !== i && (!k || k === RUNE_HELD + cur)).length;
+  const free = Object.keys(runes.owned).filter(k => !RUNES[k].fixed && (!E.includes(k) || cur === k) && runeSlotsOf(k) - 1 <= room);
   const order = [null, ...free];
-  runes.equipped[i] = order[(order.indexOf(runes.equipped[i]) + 1) % order.length];
+  for (let j = 0; j < E.length; j++) if (E[j] === RUNE_HELD + cur) E[j] = null;
+  E[i] = order[(order.indexOf(cur) + 1) % order.length];
+  settleRunes();
   menu.runeSel = runes.equipped[i];
   refreshParty();
   note(runes.equipped[i] ? `${RUNES[runes.equipped[i]].name} worn.` : 'Slot emptied.');
@@ -10861,7 +10985,7 @@ function settingOptions() {
   ];
 }
 function runeOptions() {
-  return runes.equipped.map((k, i) => ({ kind: 'rune', label: `Rune ${i + 1}`, value: k ? RUNES[k].name : 'empty', run: () => cycleRune(i) }));
+  return runes.equipped.map((k, i) => ({ kind: 'rune', label: `Rune ${i + 1}`, value: heldSlot(k) ? RUNES[k.slice(1)].name + ' (2nd slot)' : k ? RUNES[k].name : 'empty', run: () => cycleRune(i) }));
 }
 function pageOptions() {
   const p = menu.page, s = subOf();
@@ -13103,6 +13227,7 @@ function updateMine(dt) {
   if (ui.talkCool > 0) ui.talkCool -= dt;
   if (talk) { talk.shown += dt * TYPE_SPEED; c.moving = d.moving = false; return; }
   if (fade) { c.moving = d.moving = false; return; }
+  if (ui.alarm) { c.moving = d.moving = false; return tickAlarm(dt); }
   if (!O.saidIn) {
     O.saidIn = true;
     if (!flags.mineCleared) return startTalk([
@@ -13144,7 +13269,7 @@ function updateMine(dt) {
     O.walked += moved;
     if (O.walked > O.next) {
       O.walked = 0; O.next = MINE.every[0] + Math.random() * (MINE.every[1] - MINE.every[0]);
-      return startEncounter(Math.random() < .4 ? 'mineturned2' : 'mineturned');
+      return raiseAlarm(Math.random() < .4 ? 'mineturned2' : 'mineturned');
     }
   }
   // What is in reach: a cache of shells, or the cage
@@ -13883,6 +14008,7 @@ function renderMine() {
   const shells = inv.silverslug || 0;
   ctx.font = '600 13px "Bagnard", serif'; ctx.fillStyle = 'rgba(220,226,240,.75)';
   ctx.fillText(`Silver shells: ${shells}   Caches found: ${MINE_PLAN.slugs.filter((_, i) => mineSlugTaken(i)).length}/${MINE_PLAN.slugs.length}`, 18, 48);
+  if ((ui.alarm || ui.moonCue) && !talk) { const [ax, ay] = project(O.clive.x, 2.3, O.clive.z); drawAlarm(ax, ay, 84); }
   if (O.near && !talk && !fade) {
     const n = O.near, [hx, hy] = project(n.x, n.up, n.z);
     ctx.font = '600 14px "Bagnard", serif';
@@ -14210,6 +14336,7 @@ function updatePass(dt) {
   if (talk) { talk.shown += dt * TYPE_SPEED; c.moving = d.moving = false; return; }
   if (fade) { c.moving = d.moving = false; return; }
   if (O.pending) { const e = O.pending; O.pending = null; return startEncounter(e); }
+  if (ui.alarm) { c.moving = d.moving = false; return tickAlarm(dt); }
   if (!O.said['in' + O.half]) {
     O.said['in' + O.half] = true;
     const B = O.ally === 'b', D = O.ally === 'dahlia';
@@ -14258,7 +14385,7 @@ function updatePass(dt) {
     if (O.walked > O.next) {
       O.walked = 0; O.next = PASS.every[0] + Math.random() * (PASS.every[1] - PASS.every[0]);
       const r = Math.random(), hi = O.half === 2;
-      return startEncounter(r < (hi ? .25 : .15) ? 'passshaman' : r < (hi ? .55 : .4) ? 'passghouls2' : 'passghoul');
+      return raiseAlarm(r < (hi ? .25 : .15) ? 'passshaman' : r < (hi ? .55 : .4) ? 'passghouls2' : 'passghoul');
     }
   }
   // what is in reach: a lever, a room's way on, a way out
@@ -14299,6 +14426,7 @@ function updateAdventurePass(dt) {
   if (talk) { talk.shown += dt * TYPE_SPEED; c.moving = d.moving = false; return; }
   if (fade || O.loading || O.loadError) { c.moving = d.moving = false; return; }
   if (O.pending) { const encounter = O.pending; O.pending = null; return startEncounter(encounter); }
+  if (ui.alarm) { c.moving = d.moving = false; return tickAlarm(dt); }
   const loc = ADVENTURE_LOCATIONS[O.location];
   if (!loc) return;
   const { dx, dy, run } = readInput();
@@ -14340,9 +14468,7 @@ function updateAdventurePass(dt) {
   // random fights: wolves and the odd vampire between the falls; ghouls and shamans in the pass
   if (moved && !O.calm && !noRandomFights && O.walked > O.next && (O.location === 'westWild' || O.location === 'antlerPass')) {
     O.walked = 0; O.next = PASS.every[0] + Math.random() * (PASS.every[1] - PASS.every[0]);
-    const r = Math.random();
-    if (O.location === 'antlerPass') return startEncounter(r < .2 ? 'passshaman' : r < .5 ? 'passghouls2' : 'passghoul');
-    return startEncounter(r < .3 ? 'westwolves' : r < .5 ? 'westvamp' : 'westwolf');
+    return raiseAlarm(adventureFight(O, c, spots));
   }
 
   O.near = null;
@@ -14454,6 +14580,68 @@ function passCampRest(O) {
     O.ally === 'b' ? { who: 'clive', text: '"(Campfire Talk 4 goes here.)"' } : { text: '(Campfire Talk 4 goes here.)' }
   ]);
   return toast('You rest by the fire. Everybody is back on their feet.');
+}
+// The Deadfall Woods, the forest of the West Wild: the stretch between the Little Falls shelf and the canyon (westWild.js, section 2)
+const inDeadfallWoods = (spots, c) => !!(spots.canyon && spots.littleFalls) && c.z > spots.canyon.z + 16 && c.z < spots.littleFalls.z - 8;
+// Now and then a fight in the woods is the Glimmerman instead, until it is dead (WOODS_GLIMMER)
+const woodsGlimmer = (spots, c) => !story.killed.glimmerman && inDeadfallWoods(spots, c) && Math.random() < WOODS_GLIMMER;
+// What a random fight in an adventure location is: ghouls and shamans in the pass; wolves and the odd vampire in the West Wild,
+// and in its woods, now and then, the Glimmerman
+function adventureFight(O, c, spots) {
+  const r = Math.random();
+  if (O.location === 'antlerPass') return r < .2 ? 'passshaman' : r < .5 ? 'passghouls2' : 'passghoul';
+  if (O.location === 'westWild' && woodsGlimmer(spots, c)) return 'westglimmer';
+  return r < .3 ? 'westwolves' : r < .5 ? 'westvamp' : 'westwolf';
+}
+// The '!' over Clive (ax, ay: the point over his head; h: how tall it stands), the prompt while a rune
+// can answer it, and Moonlight Step's cue when it did: a pale ring, a crescent and a few motes where he was.
+function drawAlarm(ax, ay, h0) {
+  if (!Number.isFinite(ax) || !Number.isFinite(ay)) return;            // off screen, or nothing to stand it over yet
+  const A = ui.alarm, im = UIM.alert, m = UIART.alert;
+  if (A && ready(im)) {
+    const k = Math.min(1, A.t / .12), h = h0 * (1 + (1 - k) * .55), w2 = h * m.w / m.h;
+    ctx.save(); ctx.globalAlpha = k;
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(im, ax - w2 / 2, ay - h - Math.sin(A.t * 18) * 4, w2, h);
+    ctx.imageSmoothingEnabled = false; ctx.restore();
+    const moon = moonStepOpen();
+    if (moon) {
+      ctx.font = '600 15px "Bagnard", serif';
+      const label = keyName('SPACE', 'B', 'TAP') + '  Moonlight Step', w = ctx.measureText(label).width + 20;
+      panel(Math.round(ax - w / 2), Math.round(ay + 6), w, 26);
+      ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.fillText(label, ax, ay + 24);
+      const left = 1 - A.t / RUNES.moonstep.skip.window;      // how much of the window is left, under the prompt
+      ctx.fillStyle = 'rgba(200,225,255,.9)'; ctx.fillRect(Math.round(ax - w / 2 + 6), Math.round(ay + 28), Math.round((w - 12) * left), 3);
+      ctx.textAlign = 'left';
+    }
+  }
+  if (ui.moonCue) {
+    const t = (performance.now() - ui.moonCue.at) / 1000;
+    if (t > .9) { ui.moonCue = null; return; }
+    const k = t / .9, cy = ay + h0 * .55, a = 1 - k * k, R0 = 30 + k * 80;
+    ctx.save();
+    // a soft pale bloom where he stood
+    const g = ctx.createRadialGradient(ax, cy - 24, 0, ax, cy - 24, 70 + k * 40);
+    g.addColorStop(0, `rgba(210,228,255,${.55 * a})`); g.addColorStop(1, 'rgba(160,190,255,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ax, cy - 24, 70 + k * 40, 0, Math.PI * 2); ctx.fill();
+    // the ring going out along the ground: dark under, pale over, so it reads on snow and on dark ground
+    for (const [col, lw] of [['rgba(20,28,60,.45)', 6], ['#e4efff', 3]]) {
+      ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.lineWidth = lw * (1 - k * .6);
+      ctx.beginPath(); ctx.ellipse(ax, cy, R0, R0 * .42, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    // the crescent, rising
+    const r = 22, my = ay - 14 - k * 34;
+    ctx.globalAlpha = a;
+    ctx.beginPath(); ctx.arc(ax, my, r, 0, Math.PI * 2); ctx.arc(ax + r * .45, my - r * .2, r * .85, 0, Math.PI * 2, true);
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(30,44,90,.6)'; ctx.stroke();
+    ctx.fillStyle = '#f4f8ff'; ctx.fill('evenodd');
+    for (let i = 0; i < 10; i++) {           // motes
+      const ang = i / 10 * Math.PI * 2 + 1.3, d = 16 + k * (44 + (i % 3) * 16);
+      ctx.globalAlpha = a * (.6 + (i % 2) * .4); ctx.fillStyle = i % 2 ? '#a9c8ff' : '#ffffff';
+      ctx.fillRect(Math.round(ax + Math.cos(ang) * d) - 2, Math.round(cy - 22 + Math.sin(ang) * d * .6 - k * 26) - 2, 4, 4);
+    }
+    ctx.restore();
+  }
 }
 // The places in a location that happen to you as you walk into them. Returns something when one takes over.
 const ADVENTURE_ROOMS = {
@@ -14607,7 +14795,7 @@ function initAdventurePass3() {
   }
   const clive = paper(IMG.gun), kid = paper(IMG.b), dahl = paper(NPCIM.dahliaWalk || NPCIM.dahlia);
   const advLit = { c: new THREE.Color(1, 1, 1), n: 0, loc: null };   // the light of the location on the cut-outs (paperLight), now and then
-  let activeKey = null, active = null, locationError = null, camY = 0, lastMood = null;
+  let activeKey = null, active = null, locationError = null, camY = 0, lastMood = null, wildPitch = CAM.pitch;
   function moodForClock() {
     const h = clock.h;
     return h < 5 || h >= 21 ? 'night' : h < 7 || h >= 18 ? 'dusk' : 'grey';
@@ -14652,7 +14840,29 @@ function initAdventurePass3() {
       cam.aspect = W / H; cam.updateProjectionMatrix();
       camY += (y - camY) * .12;
       const viewDist = PASS.wildDist;
-      cam.position.set(c.x, camY + PASS.lookUp + Math.sin(CAM.pitch) * viewDist, c.z + Math.cos(CAM.pitch) * viewDist);
+      // the West Wild's canyons and stacked cliff rocks sat between the usual 44° camera and
+      // Clive for most of the walk from Little Falls to the plateau. Where that line of sight
+      // is blocked, the camera eases toward a steeper angle just enough to clear it; in the
+      // open meadow it stays as it was. Other locations keep the old angle.
+      let pitch = CAM.pitch;
+      if (O.location === 'westWild') {
+        const look = PASS.lookUp, maxPitch = 64 * Math.PI / 180;
+        let needTan = Math.tan(CAM.pitch);
+        const hAt = (x, z) => active.occluderHeight ? active.occluderHeight(x, z) : active.heightAt(x, z);
+        for (let t = 2; t <= viewDist * .92; t += 1.4) {
+          const rise = hAt(c.x, c.z + t) - (y + look) + 2.4;
+          if (rise > 0) needTan = Math.max(needTan, rise / t);
+        }
+        const target = Math.min(Math.atan(needTan), maxPitch);
+        wildPitch += (target - wildPitch) * .14;
+        pitch = wildPitch;
+      } else wildPitch = CAM.pitch;
+      cam.position.set(c.x, camY + PASS.lookUp + Math.sin(pitch) * viewDist, c.z + Math.cos(pitch) * viewDist);
+      if (O.location === 'westWild') {
+        const hAt = (x, z) => active.occluderHeight ? active.occluderHeight(x, z) : active.heightAt(x, z);
+        const clearY = hAt(cam.position.x, cam.position.z) + 2.5;
+        if (cam.position.y < clearY) cam.position.y += (clearY - cam.position.y) * .22;
+      }
       cam.lookAt(c.x, camY + PASS.lookUp, c.z);
       const m = OUT.tall / 146;
       stand(clive, c.x, y, c.z, walkFrame(A.gun, c), m * SCALE.gun);
@@ -15171,6 +15381,10 @@ function renderPass() {
     const x = Math.max(8, Math.min(W - w - 8, hx - w / 2)), y = Math.max(40, hy - 26);
     panel(Math.round(x), Math.round(y), w, 26);
     ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.fillText(label, x + w / 2, y + 18);
+  }
+  if ((ui.alarm || ui.moonCue) && !talk) {
+    const c = O.clive, gy = O.adventure ? ((ADVENTURE_LOCATIONS[O.location] || {}).heightAt ? ADVENTURE_LOCATIONS[O.location].heightAt(c.x, c.z) : 0) : passHeight(O.P, c.lv, c.x, c.z);
+    const [ax, ay] = project(c.x, gy + 2.3, c.z); drawAlarm(ax, ay, 84);
   }
   if (ui.toastT > 0) {
     ctx.font = '600 15px "Bagnard", serif';
@@ -15773,7 +15987,7 @@ function updateGame(dt) {
   if (ui.alarm) {
     ui.alarm.t += dt;
     stepChar(player, player.x, player.y); stepChar(b, b.x, b.y);
-    if (ui.alarm.t > .72) startEncounter();
+    if (ui.alarm.t > ALARM_T) startEncounter();
     return;
   }
   // The rare things have their own ground: a few steps inside it and they find you
@@ -15896,6 +16110,75 @@ function drawGlitch(im, x, y, w, h, t, amt, id) {
 }
 // A borrowed sheet with a colour laid over it, made once per frame of art
 const tintCache = {};
+// The Glimmerman glimmers: every picture of him is run through a small shader of his own before it is
+// drawn (three.js, on a canvas of its own, never the arena's). Oil-on-water colour drifting over him
+// with a slow pulse, a band of light sweeping across on a diagonal, and glints that wink on his
+// brighter parts. Nothing is added where he is not: the effect is weighted by his own alpha and kept
+// off the soft edge pixels, so the outline stays as drawn. Only FOE_SHEETS[art].glimmer art gets it.
+FOE_SHEETS.glimmerman.glimmer = true;
+const glimmerFx = { r: null, failed: false, tex: new Map(), mat: null, scene: null, cam: null, mesh: null };
+function glimmerOf(im, t) {
+  const G = glimmerFx;
+  if (G.failed || reduceMotion || !im) return im;
+  const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
+  if (!iw || !ih) return im;
+  if (!G.r) {
+    try {
+      const cv = document.createElement('canvas');
+      G.r = new THREE.WebGLRenderer({ canvas: cv, alpha: true, premultipliedAlpha: false, antialias: false, preserveDrawingBuffer: true });
+      G.r.setClearColor(0x000000, 0);
+    } catch (e) { G.failed = true; return im; }
+    G.mat = new THREE.ShaderMaterial({
+      uniforms: { map: { value: null }, uTime: { value: 0 }, uAspect: { value: 1 } },
+      transparent: true, blending: THREE.NoBlending, depthTest: false, depthWrite: false,
+      vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy * 2.0, 0.0, 1.0); }',
+      fragmentShader: `
+        uniform sampler2D map; uniform float uTime, uAspect; varying vec2 vUv;
+        float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+        vec3 hue(float h) { return clamp(abs(mod(h * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0); }
+        void main() {
+          vec4 c = texture2D(map, vUv);
+          if (c.a < 0.004) { gl_FragColor = vec4(0.0); return; }
+          vec2 p = vec2(vUv.x * uAspect, vUv.y);
+          float lum = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+          float body = smoothstep(0.55, 0.98, c.a);                 // the soft outline gets none of it
+          float pulse = 0.5 + 0.5 * sin(uTime * 2.2);
+          // oil on water: the hue drifts up him and follows his own shading
+          vec3 iri = mix(vec3(1.0), hue(fract(p.y * 1.15 + p.x * 0.6 + lum * 0.7 - uTime * 0.07)), 0.75);
+          vec3 col = mix(c.rgb, c.rgb * iri * 1.35 + iri * 0.05, (0.28 + 0.14 * pulse) * body);
+          // the sweep: a soft diagonal band of light, every 3.5 seconds
+          float s = fract(uTime / 3.5) * 2.2 - 0.6;
+          float d = (p.x * 0.55 + (1.0 - p.y) * 0.85) - s;
+          float band = exp(-d * d * 140.0) + 0.35 * exp(-d * d * 18.0);
+          col += (vec3(0.85, 0.95, 1.0) * 0.55 + iri * 0.25) * band * (0.35 + lum) * body;
+          // glints: a few cells at a time wink on the brighter parts, a four-point star each
+          vec2 g = p * vec2(26.0, 26.0); vec2 id = floor(g), f = fract(g) - 0.5;
+          float slot = floor(uTime * 1.6 + h21(id) * 7.0), r = h21(id + slot * 1.37);
+          float tw = smoothstep(0.0, 0.5, fract(uTime * 1.6 + h21(id) * 7.0)) * (1.0 - smoothstep(0.5, 1.0, fract(uTime * 1.6 + h21(id) * 7.0)));
+          vec2 o = (vec2(h21(id + 3.1), h21(id + 7.7)) - 0.5) * 0.5;
+          vec2 q = abs(f - o);
+          float star = max(0.0, 1.0 - (q.x * q.y) * 900.0) * max(0.0, 1.0 - length(q) * 3.2);
+          col += vec3(1.0, 0.98, 0.9) * star * tw * step(0.93, r) * smoothstep(0.3, 0.6, lum) * body * 1.6;
+          gl_FragColor = vec4(min(col, vec3(1.0)), c.a);
+        }`
+    });
+    G.scene = new THREE.Scene(); G.cam = new THREE.Camera();
+    G.mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), G.mat); G.mesh.frustumCulled = false; G.scene.add(G.mesh);
+  }
+  let tx = G.tex.get(im);
+  if (!tx) {
+    tx = new THREE.Texture(im); tx.premultiplyAlpha = false; tx.generateMipmaps = false;
+    tx.minFilter = tx.magFilter = THREE.NearestFilter; tx.needsUpdate = true;
+    G.tex.set(im, tx);
+  }
+  const cv = G.r.domElement;
+  if (cv.width !== iw || cv.height !== ih) G.r.setSize(iw, ih, false);
+  G.mat.uniforms.map.value = tx; G.mat.uniforms.uTime.value = t; G.mat.uniforms.uAspect.value = iw / ih;
+  try { G.r.render(G.scene, G.cam); } catch (e) { G.failed = true; return im; }
+  return cv;
+}
+// What to draw for a foe's picture: its own, or the Glimmerman's, glimmering
+const foePic = (im, art) => FOE_SHEETS[art] && FOE_SHEETS[art].glimmer && ready(im) ? glimmerOf(im, performance.now() / 1000) : im;
 function tintOf(im, id, tint) {
   if (!ready(im)) return im;
   if (!tintCache[id]) {
@@ -15927,7 +16210,7 @@ function grantRune(key) {
   if (!runes.owned[key]) notebook().log.push(`Took the ${RUNES[key].name} rune.`);
   runes.owned[key] = true;
   const free = runes.equipped.indexOf(null);
-  if (free >= 0 && !RUNES[key].fixed) runes.equipped[free] = key;
+  if (free >= 0 && !RUNES[key].fixed) { runes.equipped[free] = key; settleRunes(); }     // a wide one with no room stays off
 }
 // Somebody new rides with Clive: they bring their own weapon
 function joinParty(who, asAlly) {
@@ -18489,7 +18772,7 @@ function drawFoeBody(b0, s) {
       // gone from sight (one drawn phasing out stays a faint shimmer), or gone to smoke
       ctx.globalAlpha = gone ? (phased ? .28 + Math.sin(t * 9) * .08 : .12) : w.misted ? .5 : 1;
       const dx0 = s.wolfX - ww0 / 2 + sx + enterX, dy0 = s.wolfY - hh;
-      ctx.drawImage(A0.im, dx0, dy0, ww0, hh);
+      ctx.drawImage(foePic(A0.im, b0.foe.art), dx0, dy0, ww0, hh);
       b0.foeBoxes[b0.fi] = { x: dx0, y: dy0, w: ww0, h: hh };          // a tap here aims at it
       if (w.flashT > 0) {                                           // the colour of what just hit it
         ctx.globalAlpha = Math.min(1, w.flashT) * .85;
@@ -18504,7 +18787,7 @@ function drawFoeBody(b0, s) {
     const dh = s.wh * 1.05, dw = dh * AD.d.w / AD.d.h;
     ctx.save(); ctx.globalAlpha = 1 - fadeOut;
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(AD.im, s.wolfX - dw / 2, s.wolfY - dh - (1 - k) * 20 + fadeOut * 30, dw, dh);
+    ctx.drawImage(foePic(AD.im, b0.foe.art), s.wolfX - dw / 2, s.wolfY - dh - (1 - k) * 20 + fadeOut * 30, dw, dh);
     ctx.restore();
   }
 
@@ -18633,7 +18916,7 @@ function renderBattle() {
     ctx.globalAlpha = Math.min(1, L.t / .15) * (1 - out);
     ctx.imageSmoothingEnabled = false;
     const lx = W / 2 - lw / 2 + (1 - k) * W * .25, ly = Math.min(H * .45 - lh / 2, H * .8 - lh);
-    if (FOE_SHEETS[b0.foe.art].glitch) drawGlitch(AL.im, lx, ly, lw, lh, L.t, 1 - out * .6, b0.foe.art);
+    if (FOE_SHEETS[b0.foe.art].glitch) drawGlitch(foePic(AL.im, b0.foe.art), lx, ly, lw, lh, L.t, 1 - out * .6, b0.foe.art);
     else ctx.drawImage(AL.im, lx, ly, lw, lh);
     ctx.restore();
     if (L.landed && L.t < .75 && !L.miss) { ctx.fillStyle = `rgba(255,60,40,${(.75 - L.t) * 1.4})`; ctx.fillRect(0, 0, W, H); }
@@ -21163,24 +21446,7 @@ function renderOverlay() {
     ctx.fillStyle = INK_SOFT; ctx.textAlign = 'right'; ctx.font = '13px "Bagnard", serif';
     ctx.fillText('F pick   E close', x + w - 14, y + 28);
   }
-  if (ui.alarm) {
-    const im = UIM.alert, m = UIART.alert;
-    if (ready(im)) {
-      const [ax, ay] = above(player.x, player.y, 165);
-      const k = Math.min(1, ui.alarm.t / .12), h = 104 * (1 + (1 - k) * .55), w2 = h * m.w / m.h;
-      ctx.save(); ctx.globalAlpha = k;
-      ctx.imageSmoothingEnabled = true;
-      ctx.drawImage(im, ax - w2 / 2, ay - h - Math.sin(ui.alarm.t * 18) * 4, w2, h);
-      ctx.imageSmoothingEnabled = false; ctx.restore();
-      // Blink: the moment to step out of the way
-      if (wornRunes().includes('blink') && !ui.alarm.tried && ui.alarm.t <= RUNES.blink.evade.window) {
-        ctx.font = '600 15px "Bagnard", serif';
-        const label = keyName('SPACE', 'RT', 'TAP') + '  step aside', w = ctx.measureText(label).width + 20;
-        panel(Math.round(ax - w / 2), Math.round(ay + 6), w, 26);
-        ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.fillText(label, ax, ay + 24);
-      }
-    }
-  }
+  if (ui.alarm || ui.moonCue) { const [ax, ay] = above(player.x, player.y, 165); drawAlarm(ax, ay, 104); }
   if (!fade && !talk && !ui.dialog && !ui.near && nearTent()) {
     const [x, y] = above(tent.x, tent.y, 150);
     ctx.font = '600 14px "Bagnard", serif';
@@ -22861,8 +23127,8 @@ function drawWeapons() {
   ['kindred', ...runes.equipped].forEach((k, i) => {
     const bx = x + i * (cw + 3), fixed = i === 0, focus = !fixed && menu.sel === i - 1;
     box(bx, by, cw, 18, focus ? INK : INK_SOFT, k ? 'rgba(122,74,32,.14)' : focus ? 'rgba(74,46,31,.08)' : null);
-    text(k ? RUNES[k].name.split(' ')[0] : 'empty', bx + cw / 2, by + 9, 6.5, k ? INK : INK_SOFT, 'center', k ? 600 : 400);
-    text(fixed ? 'always' : 'slot ' + i, bx + cw / 2, by + 15.5, 5, INK_SOFT, 'center');
+    text(k ? runeShort(k) : 'empty', bx + cw / 2, by + 9, 6.5, k ? INK : INK_SOFT, 'center', k ? 600 : 400);
+    text(fixed ? 'always' : heldSlot(k) ? 'its 2nd slot' : runeSlotsOf(k) > 1 ? 'slot ' + i + ' (2 slots)' : 'slot ' + i, bx + cw / 2, by + 15.5, 5, INK_SOFT, 'center');
     addHit(bx, by, cw, 18, 'rune' + i, () => { if (fixed) menu.runeSel = 'kindred'; else { menu.sel = i - 1; cycleRune(i - 1); } }, fixed ? null : i - 1);
   });
   const shown = menu.runeSel && RUNES[menu.runeSel] ? menu.runeSel : 'kindred';

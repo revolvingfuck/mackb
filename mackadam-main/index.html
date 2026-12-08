@@ -3,6 +3,64 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creative &amp; Art Direction Portfolio | Brian MacAdam</title>
+    <meta name="description" content="Creative and art direction portfolio of Brian MacAdam, featuring graphic design, illustration, visual storytelling, interactive 3D, and independent game projects.">
+    <meta name="author" content="Brian MacAdam">
+    <link rel="canonical" href="https://mackb.design/">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://mackb.design/">
+    <meta property="og:title" content="Creative &amp; Art Direction Portfolio | Brian MacAdam">
+    <meta property="og:description" content="Graphic design, illustration, visual storytelling, interactive 3D, and independent game projects by Brian MacAdam.">
+    <meta property="og:image" content="https://mackb.design/assets/logo.png">
+    <meta property="og:image:alt" content="Mack Adam Art &amp; Design logo">
+    <meta property="og:site_name" content="Mack B — Art &amp; Design">
+    <meta property="og:locale" content="en_CA">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Creative &amp; Art Direction Portfolio | Brian MacAdam">
+    <meta name="twitter:description" content="Graphic design, illustration, visual storytelling, interactive 3D, and independent game projects by Brian MacAdam.">
+    <meta name="twitter:image" content="https://mackb.design/assets/logo.png">
+    <meta name="twitter:image:alt" content="Mack Adam Art &amp; Design logo">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "Person",
+                "@id": "https://mackb.design/#person",
+                "name": "Brian MacAdam",
+                "alternateName": "Mack B",
+                "url": "https://mackb.design/",
+                "image": "https://mackb.design/illustrations/self-portrait.jpg",
+                "jobTitle": ["Graphic Designer", "Visual Artist", "Interactive Developer"],
+                "description": "Brian MacAdam, also known as Mack B, is a graphic designer and visual artist whose work spans visual storytelling, interactive 3D, and independent games, with a focus on creative and art direction.",
+                "sameAs": [
+                    "https://www.instagram.com/mac.b90/",
+                    "https://www.youtube.com/@no1s_channel",
+                    "https://www.linkedin.com/in/brian-macadam-48b5ab390/"
+                ],
+                "knowsAbout": [
+                    "Graphic design",
+                    "Visual art",
+                    "Creative direction",
+                    "Art direction",
+                    "Brand identity",
+                    "Visual storytelling",
+                    "Interactive 3D",
+                    "Indie game development",
+                    "Illustration"
+                ]
+            },
+            {
+                "@type": "WebSite",
+                "@id": "https://mackb.design/#website",
+                "url": "https://mackb.design/",
+                "name": "Mack B — Art & Design",
+                "publisher": { "@id": "https://mackb.design/#person" },
+                "inLanguage": "en"
+            }
+        ]
+    }
+    </script>
     <link rel="stylesheet" href="https://use.typekit.net/upa2mub.css">
     <link rel="stylesheet" href="index.css">
 
@@ -14,6 +72,7 @@
     }
     </script>
 
+    <script defer src="/tracker.js" data-endpoint="https://mackb-analytics.YOURNAME.workers.dev/collect"></script>
 </head>
 <body>
 
@@ -31,13 +90,13 @@
         <div class="brand-block">
             <div class="brand-lockup">
                 <h1 class="main-name">Mack B</h1>
-                <p class="tagline">art <span class="amp">&amp;</span> design<br>portfolio</p>
+                <p class="tagline">creative <span class="amp">&amp;</span> art<br>direction portfolio</p>
             </div>
 
             <nav class="brand-nav" aria-label="Main">
-                <button type="button" class="nav-link" data-nav="resume">RESUME</button>
-                <button type="button" class="nav-link" data-nav="works">WORKS</button>
-                <button type="button" class="nav-link" data-nav="demos">DEMOS</button>
+                <button type="button" class="nav-link" data-nav="resume" data-track="nav_resume">RESUME</button>
+                <button type="button" class="nav-link" data-nav="works" data-track="nav_works">WORKS</button>
+                <button type="button" class="nav-link" data-nav="demos" data-track="nav_demos">DEMOS</button>
 
                 <span class="nav-social">
                     <a class="social-dot" href="https://www.instagram.com/mac.b90/" target="_blank" rel="noopener" aria-label="Instagram">
@@ -55,7 +114,7 @@
         <!-- Company, Eternal: the poster, as a card that turns in the light (flyer.js).
              The poster opens the game; the arrow on its right slides it away; the tab brings it back. -->
         <div class="flyer-wrap">
-            <a class="flyer" href="assets/hunting-party.html" aria-label="Company, Eternal: play the alpha demo">
+            <a class="flyer" href="assets/hunting-party.html" aria-label="Company, Eternal: play the alpha demo" data-track="poster_company_eternal">
                 <canvas class="flyer-3d" aria-hidden="true"></canvas>
                 <img class="flyer-flat" src="assets/company-eternal-flyer.webp" alt="Company, Eternal: alpha player demo">
             </a>
@@ -69,27 +128,27 @@
         <button type="button" class="demos-back">&larr; HOME</button>
 
         <div class="demos-rail">
-            <a class="demo-card" style="--i:0" href="demos/beatemup/index.html" aria-label="Convenient Fury">
+            <a class="demo-card" style="--i:0" href="demos/beatemup/index.html" aria-label="Convenient Fury" data-track="demo_convenient_fury">
                 <span class="demo-shot"><img src="demos/confury.png" alt=""></span>
             </a>
 
-            <a class="demo-card" style="--i:1" href="demos/low-paper.html" aria-label="Paper-Low">
+            <a class="demo-card" style="--i:1" href="demos/low-paper.html" aria-label="Paper-Low" data-track="demo_paper_low">
                 <span class="demo-shot"><img src="demos/Paper-low.png" alt=""></span>
             </a>
 
-            <a class="demo-card" style="--i:2" href="demos/highfive-street.html" aria-label="Hi-Five Street">
+            <a class="demo-card" style="--i:2" href="demos/highfive-street.html" aria-label="Hi-Five Street" data-track="demo_hi_five_street">
                 <span class="demo-shot"><img src="demos/hi5.png" alt=""></span>
             </a>
 
-            <a class="demo-card" style="--i:3" href="demos/maze/index.html" aria-label="Tomb Treasures">
+            <a class="demo-card" style="--i:3" href="demos/maze/index.html" aria-label="Tomb Treasures" data-track="demo_tomb_treasures">
                 <span class="demo-shot"><img src="demos/tombtreasurescover.png" alt=""></span>
             </a>
 
-            <a class="demo-card" style="--i:4" href="demos/3dbungun.html" aria-label="Neon Warren 3D">
+            <a class="demo-card" style="--i:4" href="demos/3dbungun.html" aria-label="Neon Warren 3D" data-track="demo_neon_warren_3d">
                 <span class="demo-shot"><img src="demos/3dbungun.png" alt=""></span>
             </a>
 
-            <a class="demo-card demo-card-wide" style="--i:5" href="assets/hunting-party.html" aria-label="Company, Eternal">
+            <a class="demo-card demo-card-wide" style="--i:5" href="assets/hunting-party.html" aria-label="Company, Eternal" data-track="demo_company_eternal">
                 <span class="demo-shot"><img src="demos/companyeternal.webp" alt=""></span>
             </a>
         </div>

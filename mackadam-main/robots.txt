@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mackb.design/sitemap.xml

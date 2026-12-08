@@ -1,0 +1,8 @@
+name = "mackb-analytics"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "mackb-analytics"
+database_id = "PASTE-ID-FROM-d1-create-HERE"

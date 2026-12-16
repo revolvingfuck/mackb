@@ -8,21 +8,7 @@
      whole 3D world, so the game started under a dark brown shade -->
 <meta name="color-scheme" content="dark">
 <meta name="darkreader-lock">
-<title>Company, Eternal — Alpha Demo | Brian MacAdam</title>
-<meta name="description" content="Explore Company, Eternal, an interactive browser-based alpha game demo created by Brian MacAdam.">
-<meta name="author" content="Brian MacAdam">
-<link rel="canonical" href="https://mackb.design/assets/hunting-party.html">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://mackb.design/assets/hunting-party.html">
-<meta property="og:title" content="Company, Eternal — Alpha Demo">
-<meta property="og:description" content="Explore Company, Eternal, an interactive browser-based alpha game demo created by Brian MacAdam.">
-<meta property="og:image" content="https://mackb.design/assets/company-eternal-flyer.webp">
-<meta property="og:image:alt" content="Company, Eternal game artwork">
-<meta property="og:site_name" content="Mack B — Art &amp; Design">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Company, Eternal — Alpha Demo">
-<meta name="twitter:description" content="Explore Company, Eternal, an interactive browser-based alpha game demo created by Brian MacAdam.">
-<meta name="twitter:image" content="https://mackb.design/assets/company-eternal-flyer.webp">
+<title>Company, Eternal: Alpha Demo</title>
 <script>/**
  * @license
  * Copyright 2010-2021 Three.js Authors
@@ -7591,24 +7577,6 @@ async function createKit(opts = {}) {
         const id = variant + '|' + k + '|' + Math.floor(x / 48) + ',' + Math.floor(z / 48); (L[id] = L[id] || []).push({ m: new THREE.Matrix4().compose(_p, _q, _s), tint, anchor });
       },
       count() { return Object.values(L).reduce((s, l) => s + l.length, 0); },
-      bounds() {
-        const all = [];
-        for (const [id, list] of Object.entries(L)) { const k = id.split('|')[1]; for (const p of list) all.push(ROCKS[k].geo.boundingBox.clone().applyMatrix4(p.m)); }
-        return all;
-      },
-      // drop any rock for which keep(box, kind, rec) is false; anchored rocks always stay
-      cull(keep) {
-        let dropped = 0;
-        for (const [id, list] of Object.entries(L)) {
-          const k = id.split('|')[1], next = [];
-          for (const p of list) {
-            const b = ROCKS[k].geo.boundingBox.clone().applyMatrix4(p.m);
-            if (p.anchor || keep(b, k, p)) next.push(p); else dropped++;
-          }
-          if (next.length) L[id] = next; else delete L[id];
-        }
-        return dropped;
-      },
       /* nothing floats: each rock must touch the ground or rest on a rock below it; otherwise it is stretched down to the ground or dropped */
       ground(H, { tol = .35, maxStretch = 2.2 } = {}) {
         const all = []; for (const [id, list] of Object.entries(L)) { const k = id.split('|')[1]; for (const p of list) { const b = ROCKS[k].geo.boundingBox.clone().applyMatrix4(p.m); all.push({ id, p, b, k }); } }
@@ -7630,7 +7598,7 @@ async function createKit(opts = {}) {
         return { dropped, stretched };
       },
       build(parent) { const out = [];
-        for (const [id, list] of Object.entries(L)) { if (!list.length) continue; const [variant, k] = id.split('|');
+        for (const [id, list] of Object.entries(L)) { const [variant, k] = id.split('|');
           const im = new THREE.InstancedMesh(ROCKS[k].geo, rockMat(variant, k), list.length); const c = new THREE.Color();
           list.forEach((p, i) => { im.setMatrixAt(i, p.m); c.setRGB(p.tint, p.tint * (.97 + R() * .05), p.tint * (.95 + R() * .08)); im.setColorAt(i, c); });
           im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); parent.add(im); out.push(im); }
@@ -8104,8 +8072,8 @@ async function createWestWild(opts = {}) {
     rampW:   C([-38, 176, .2], [-36, 140, 5.2], [5.5, 5.5], 6, 3, .1, .3),
     woodsB:  C([-15, 105, 6], [15, 55, 6.5], [46, 50], 18, 9),
     woodsC:  C([15, 55, 6.5], [5, 20, 7], [50, 30], 20, 9),
-    canyonA: C([5, 20, 7], [0, -12, 7.5], [30, 14], 16, 6, .7, 1.5),
-    canyonB: C([0, -12, 7.5], [-2, -40, 8], [14, 12], 16, 4, .5, 1),
+    canyonA: C([5, 20, 7], [0, -12, 7.5], [30, 14], 24, 6, .7, 1.5),
+    canyonB: C([0, -12, 7.5], [-2, -40, 8], [14, 12], 26, 4, .5, 1),
     feeder:  C([-2, -62, 33.2], [-12, -115, 34], [4.5, 6], 10, 4, .2, .5),
     passA:   C([8, -50, 8.5], [22, -63, 9], [6, 6], 13, 3, .2, .4),
     passB:   C([22, -63, 9], [40, -80, 11], [6, 6.5], 12, 3, .2, .4),
@@ -8278,25 +8246,25 @@ async function createWestWild(opts = {}) {
   // shelf ledges between the little falls: long flat slabs whose front edge is the lip
   const SHELF_SLABS = [];
   // cascade ledges + cave mouth framing on the cave-mouth face
-  P.place('b', -2, 24.6 - 3.2, zLip + 1.6, Math.PI / 2, 3.4, 3.2 / SZ('b').y, 2.2, { variant: 'swirl', tint: 1, anchor: true });
-  P.place('b', 0, 15.6 - 3.2, zLip + 4.2, Math.PI / 2, 4.2, 3.2 / SZ('b').y, 2.6, { variant: 'swirl', tint: 1, anchor: true });
-  P.place('c', -9, 7, zLip + 1, 0, 4, 26 / SZ('c').y, 3, { variant: 'swirl', tint: .95, anchor: true });
-  P.place('c', 15, 7, zLip + 3, 0, 4.5, 26 / SZ('c').y, 3.4, { variant: 'swirl', tint: .95, anchor: true });
-  for (const [x, w] of [[-16.5, 3.4], [17.5, 3.6], [-15, 2.6]]) { const zf = FACE(x); P.place('c', x, 7.2, zf + 1.2, R() * TAU, w / 3.2 * 1.3, 27 / SZ('c').y, 1.4, { variant: 'swirl', tint: .9 + R() * .1, anchor: true }); }
+  P.place('b', -2, 24.6 - 3.2, zLip + 1.6, Math.PI / 2, 3.4, 3.2 / SZ('b').y, 2.2, { variant: 'swirl', tint: 1 });
+  P.place('b', 0, 15.6 - 3.2, zLip + 4.2, Math.PI / 2, 4.2, 3.2 / SZ('b').y, 2.6, { variant: 'swirl', tint: 1 });
+  P.place('c', -9, 7, zLip + 1, 0, 4, 26 / SZ('c').y, 3, { variant: 'swirl', tint: .95 });
+  P.place('c', 15, 7, zLip + 3, 0, 4.5, 26 / SZ('c').y, 3.4, { variant: 'swirl', tint: .95 });
+  for (const [x, w] of [[-16.5, 3.4], [17.5, 3.6], [-15, 2.6]]) { const zf = FACE(x); P.place('c', x, 7.2, zf + 1.2, R() * TAU, w / 3.2 * 1.3, 27 / SZ('c').y, 1.4, { variant: 'swirl', tint: .9 + R() * .1 }); }
   const MOUTHS = [[-12, 8, 4.5, 5.5], [-8.5, 15.8, 3.2, 3.6], [-13, 24.8, 3, 3.4], [12.5, 16, 3.4, 4], [7, 24.8, 2.8, 3.2]];
   for (const [x, y, w, h] of MOUTHS) { const zf = (() => { for (let s = 0; s < 30; s += .3) { const z = -38 - s; if (H(x, z) > y + h * .7) return z; } return zLip; })();
-    const zm = (() => { for (let s = 0; s < 30; s += .2) { const z = -38 - s; if (H(x, z) > y + .2) return z; } return zf; })(); K.caveMouth(world, x, y, zm + .25, 0, { w, h, depth: .5 }); P.place('d', x - w * .62, y - .4, zf + .2, R() * TAU, .9, (h + .8) / SZ('d').y, .9, { variant: 'swirl', tint: .9, anchor: true }); P.place('d', x + w * .62, y - .4, zf + .2, R() * TAU, .9, (h + .8) / SZ('d').y, .9, { variant: 'swirl', tint: .9, anchor: true });
+    const zm = (() => { for (let s = 0; s < 30; s += .2) { const z = -38 - s; if (H(x, z) > y + .2) return z; } return zf; })(); K.caveMouth(world, x, y, zm + .25, 0, { w, h, depth: .5 }); P.place('d', x - w * .62, y - .4, zf + .2, R() * TAU, .9, (h + .8) / SZ('d').y, .9, { variant: 'swirl', tint: .9 }); P.place('d', x + w * .62, y - .4, zf + .2, R() * TAU, .9, (h + .8) / SZ('d').y, .9, { variant: 'swirl', tint: .9 });
  }
   // hidden passage: framed like the other mouths, roofed for its first stretch so the camera can't see down into it
-  P.place('d', 1.4, 7.6, -49, 0, 1.1, 8 / SZ('d').y, 1.1, { variant: 'swirl', anchor: true }); P.place('d', 15.6, 7.6, -52, 0, 1.1, 8 / SZ('d').y, 1.1, { variant: 'swirl', anchor: true });
+  P.place('d', 1.4, 7.6, -49, 0, 1.1, 8 / SZ('d').y, 1.1, { variant: 'swirl' }); P.place('d', 15.6, 7.6, -52, 0, 1.1, 8 / SZ('d').y, 1.1, { variant: 'swirl' });
   // grotto halls: arches spanning the lower hall and the gallery
   // (no roof arches: every rock stands on the ground)
   // islands splitting the great step
-  for (const I of ISLANDS) { P.place('a', I.x, 21.5, I.z, R() * TAU, 3.2, 2 / SZ('a').y, 3, { variant: 'frost', anchor: true }); P.place('c', I.x + 1.2, 20.6, I.z + 1.6, R() * TAU, 2.2, 2.4 / SZ('c').y, 2.2, { variant: 'frost', anchor: true }); }
+  for (const I of ISLANDS) { P.place('a', I.x, 21.5, I.z, R() * TAU, 3.2, 2 / SZ('a').y, 3, { variant: 'frost' }); P.place('c', I.x + 1.2, 20.6, I.z + 1.6, R() * TAU, 2.2, 2.4 / SZ('c').y, 2.2, { variant: 'frost' }); }
   // the descent: lintel stones over the stair where it enters the mountain
   const DESC_END = new THREE.Vector3(19, 34, -335);
-  P.place('c', 15.2, 33.4, -328, 0, 1.6, 9 / SZ('c').y, 1.6, { variant: 'dry', tint: .8, anchor: true }); P.place('c', 22.6, 33.6, -329, 0, 1.6, 9 / SZ('c').y, 1.6, { variant: 'dry', tint: .8, anchor: true });
-  P.place('b', 19, 42.2, -328.6, Math.PI / 2, 2, 1.1 / SZ('b').y * 2, 2.2, { variant: 'dry', tint: .85, anchor: true });
+  P.place('c', 15.2, 33.4, -328, 0, 1.6, 9 / SZ('c').y, 1.6, { variant: 'dry', tint: .8 }); P.place('c', 22.6, 33.6, -329, 0, 1.6, 9 / SZ('c').y, 1.6, { variant: 'dry', tint: .8 });
+  P.place('b', 19, 42.2, -328.6, Math.PI / 2, 2, 1.1 / SZ('b').y * 2, 2.2, { variant: 'dry', tint: .85 });
 
   /* ───────────────────────── 1 · little falls + basin ───────────────────────── */
   water([-50, 132, 40, 200], -.35, SHELF_LIP.map(([x, z]) => [x, z + 3, 4]), () => [.05, .12]);
@@ -8477,65 +8445,6 @@ async function createWestWild(opts = {}) {
   K.drift(world, -5, gridH(-5, 90) + 1, 90, { n: 90, w: 70, h: 12, color: 0x8a6a3a, size: .15, fall: .5 });
   /* build the rock instances last so every placement above is included */
   const GROUNDING = P.ground(gridH);
-  /* rocks dressed the cliffs, then settled onto the ground, and in doing so a lot of them
-     sat in the walking lane: the pale stairs and the canyon floor ran through solid slabs.
-     After they settle, any rock that occupies the route's walking volume is dropped. Wide
-     valleys (the woods, the meadow, the plateau) only keep a centre lane clear, so the
-     dressing at the sides, and the meadow itself, stay as they were. Narrow corridors and
-     every stair are cleared across their full width, with a little extra so the treads show. */
-  const STAIR_SET = new Set(STAIRS);
-  function spineAt(x, z) {
-    let best = 1e9, floor = gridH(x, z);
-    for (const s of SEGS) {
-      const ax = s.a[0], az = s.a[1], vx = s.b[0] - ax, vz = s.b[1] - az, l2 = vx * vx + vz * vz || 1e-6;
-      const t = clamp(((x - ax) * vx + (z - az) * vz) / l2, 0, 1);
-      const d = Math.hypot(ax + vx * t - x, az + vz * t - z);
-      const hw = lerp(s.hw[0], s.hw[1], t);
-      const clearHw = (STAIR_SET.has(s) || s === SEG.rampW || hw <= 12) ? hw + 1.7 : Math.min(hw, 6.2);
-      const open = d - clearHw;
-      if (open < best) best = open;
-    }
-    if (inLF(x, z, 1.4)) {
-      const d = distPoly([[LFS.a[0], LFS.a[1] + 2], [LFS.b[0], LFS.b[1] - 2.5]], x, z).d;
-      const open = d - (LFS.w / 2 + 1.4);
-      if (open < best) best = open;
-    }
-    return { open: best, floor };
-  }
-  const WALK_H = 3.2;
-  function rockHitsSpine(b) {
-    const x0 = b.min.x, x1 = b.max.x, z0 = b.min.z, z1 = b.max.z;
-    const nx = Math.max(2, Math.ceil((x1 - x0) / 1.1)), nz = Math.max(2, Math.ceil((z1 - z0) / 1.1));
-    for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) {
-      const x = x0 + (x1 - x0) * i / nx, z = z0 + (z1 - z0) * j / nz;
-      const s = spineAt(x, z);
-      if (s.open < 0 && b.max.y > s.floor - .35 && b.min.y < s.floor + WALK_H) return true;
-    }
-    return false;
-  }
-  const pathRocksDropped = P.cull(b => !rockHitsSpine(b));
-
-  const ROCK_BOXES = P.bounds();
-  const RCELL = 8, RHASH = new Map();
-  const rkey = (i, j) => i + ',' + j;
-  for (const b of ROCK_BOXES) {
-    const i0 = Math.floor(b.min.x / RCELL), i1 = Math.floor(b.max.x / RCELL);
-    const j0 = Math.floor(b.min.z / RCELL), j1 = Math.floor(b.max.z / RCELL);
-    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
-      const k = rkey(i, j); if (!RHASH.has(k)) RHASH.set(k, []); RHASH.get(k).push(b);
-    }
-  }
-  function rockTop(x, z) {
-    let top = -1e9;
-    const i = Math.floor(x / RCELL), j = Math.floor(z / RCELL);
-    for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
-      for (const b of RHASH.get(rkey(i + di, j + dj)) || []) {
-        if (x >= b.min.x && x <= b.max.x && z >= b.min.z && z <= b.max.z) top = Math.max(top, b.max.y);
-      }
-    }
-    return top;
-  }
-
   const ROCK_MESHES = P.build(world); const ROOF_MESHES = ROOF.build(roofGroup);
   ROOF_MESHES.forEach(m => { m.userData.roof = true; });
 
@@ -8773,7 +8682,6 @@ async function createWestWild(opts = {}) {
   function toLocal(x, z) { world.updateMatrixWorld(); _v.set(x, 0, z); world.worldToLocal(_v); return [_v.x, _v.z]; }
   const groundH = (x, z) => { const g = gridH(x, z), S = LF_STAIR.surf(x, z); return S ? lerp(g, S.y, S.w) : g; };
   function heightAt(x, z) { const [lx, lz] = toLocal(x, z); _v.set(lx, groundH(lx, lz), lz); world.localToWorld(_v); return _v.y; }
-  function occluderHeight(x, z) { const [lx, lz] = toLocal(x, z); _v.set(lx, Math.max(groundH(lx, lz), rockTop(lx, lz)), lz); world.localToWorld(_v); return _v.y; }
   function blockedLocal(x, z) {
     if (x < GX0 + 3 || x > GX0 + NX * STEP - 3 || z < GZ0 + 3 || z > GZ0 + NZ * STEP - 3) return true;
     const e = .7, gx = gridH(x + e, z) - gridH(x - e, z), gz = gridH(x, z + e) - gridH(x, z - e); if (Math.hypot(gx, gz) / (2 * e) > .95 && !onStairs(x, z) && !inLF(x, z, -.35)) return true;
@@ -8801,8 +8709,8 @@ async function createWestWild(opts = {}) {
 
   if (O.position) world.position.copy(O.position); if (O.scale) world.scale.setScalar(O.scale);
   return { group: world, atmosphere: ATM ? ATM.group : null, lights: LIGHTS ? LIGHTS.group : null, roofs: ROOF_MESHES, terrainMesh: TERRAIN,
-    update, heightAt, occluderHeight, isBlocked, spots, links, setMood, mood, uniforms: K.U, colliders: COLL, dispose,
-    info: { lfCave: { x: LF_CAVE.x, y: LF_CAVE.y, z: LF_CAVE.z, yaw: LF_CAVE.yaw }, grounding: GROUNDING, rocks: P.count(), pathRocksDropped, roofs: ROOF.count(), trees: spruce.length, snags: snags.length, logs: logs.length, tufts: tuftL.length, littleFalls: LITTLE.length, stepFalls: LIP.length, lfStairSteps: LF_STAIR.steps } };
+    update, heightAt, isBlocked, spots, links, setMood, mood, uniforms: K.U, colliders: COLL, dispose,
+    info: { lfCave: { x: LF_CAVE.x, y: LF_CAVE.y, z: LF_CAVE.z, yaw: LF_CAVE.yaw }, grounding: GROUNDING, rocks: P.count(), roofs: ROOF.count(), trees: spruce.length, snags: snags.length, logs: logs.length, tufts: tuftL.length, littleFalls: LITTLE.length, stepFalls: LIP.length, lfStairSteps: LF_STAIR.steps } };
 }
 
 return {createWestWild}; })();
@@ -11280,6 +11188,154 @@ function renderInterior() {
   ctx.textAlign = 'left';
 }
 
+
+// ---- Argent Ridge, the camp rebuilt (Dec 16) -------------------------------------
+// One crooked street: in at the west gate, a bend, the boardwalk stretch between the
+// trading post and the lodge, then up and round to the mine. The mine mouth is a small
+// place of its own beyond the north gap (GATE), with the camera brought in close.
+const AR_ROAD = [[-56, .6], [-40, .8], [-28, -.4], [-16, -1.8], [-6.5, -5], [-1.8, -11], [0, -18], [.8, -26], [1.4, -34], [3.5, -42], [7.5, -50], [11, -58], [13.4, -66], [14, -78]];
+const AR_CORE = [-14.5, -37.5];             // z span of the boardwalk stretch
+const AR_F = { x0: -48, x1: 40, z0: -74, z1: 14 };
+function arRoadNear(x, z) {
+  let best = 1e9, bi = 0, bt = 0;
+  for (let i = 0; i < AR_ROAD.length - 1; i++) {
+    const [ax, az] = AR_ROAD[i], [bx, bz] = AR_ROAD[i + 1], dx = bx - ax, dz = bz - az, L = dx * dx + dz * dz;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L)), d = Math.hypot(x - ax - dx * t, z - az - dz * t);
+    if (d < best) { best = d; bi = i; bt = t; }
+  }
+  return { d: best, i: bi, t: bt };
+}
+const arRoadDist = (x, z) => arRoadNear(x, z).d;
+const arCore = z => z < AR_CORE[0] && z > AR_CORE[1];
+const GATE_XZ = [15, -99];                   // the shaft collar, under the headframe
+const GATE = { name: 'The Mine Mouth', F: { x0: 2, x1: 28, z0: -103.2, z1: -80 }, gap: [10, 18],
+  dist: 13.5, lookUp: 2.4, ahead: 3.2, pitch: .6,   // the camera: well in and lower (34 deg, the camp's is 44), so the headframe looms
+  arrive: [14, -81.7], foot: [15, -92.2] };
+const TOWN_GAP = [10, 18];                   // the north gap in the camp's fence, up to the mine
+const inGate = (x, z) => z < -76.5;
+function outpostName() {
+  const a = outpost ? [outpost.clive.x, outpost.clive.z] : where.at;
+  return a && inGate(a[0], a[1]) ? GATE.name : OUT.name;
+}
+// The ground: flat where people walk, rising into scree and dead ground everywhere else
+function arGroundY(x, z) {
+  const out = (R, m) => Math.max(R.x0 - m - x, x - R.x1 - m, R.z0 - m - z, z - R.z1 - m);
+  let d = Math.min(out(AR_F, 1.5), out(GATE.F, 1.5), arRoadDist(x, z) - 5);
+  if (x > 6 && x < 22 && z < -70 && z > -84) d = Math.min(d, -1);      // the track up between them
+  if (d <= 0) return 0;
+  const n = .55 + .45 * Math.sin(x * .21 + Math.cos(z * .17) * 2) * Math.cos(z * .13 - x * .05);
+  return Math.pow(Math.min(1, d / 18), 1.3) * (5 + 9 * n) * (z > AR_F.z1 ? .22 : 1);   // low on the camera's side
+}
+function arNoise(x, z) {
+  const h = (i, j) => { let k = Math.imul(i | 0, 374761393) + Math.imul(j | 0, 668265263) | 0; k = Math.imul(k ^ (k >>> 13), 1274126177); return ((k ^ (k >>> 16)) >>> 0) / 4294967295; };
+  const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi, s = t => t * t * (3 - 2 * t);
+  const a = h(xi, zi), b = h(xi + 1, zi), c = h(xi, zi + 1), e = h(xi + 1, zi + 1);
+  return a + (b - a) * s(xf) + (c - a) * s(zf) + (a - b - c + e) * s(xf) * s(zf);
+}
+// The flats' own pixel snow (GROUND), with the tundra showing through in patches, trodden
+// earth along the street, and grey scree and dead grass on the slopes outside the fence
+function arTerrain() {
+  const S = 2, X0 = -160, X1 = 140, Z0 = -200, Z1 = 90, nx = (X1 - X0) / S + 1, nz = (Z1 - Z0) / S + 1, TILE = 9.4;
+  const pos = new Float32Array(nx * nz * 3), col = new Float32Array(nx * nz * 3), uv = new Float32Array(nx * nz * 2);
+  const L = c => c.map(v => Math.pow(v, 2.2));
+  const SNOW = L([.93, .95, 1]), MOSS = L([.62, .7, .5]), HEATH = L([.7, .55, .55]), GRASS = L([.8, .74, .55]), EARTH = L([.5, .42, .36]),
+        SCREE = L([.5, .5, .52]), DEAD = L([.66, .6, .46]), CAP = L([.95, .97, 1.02]);
+  const mix = (A, B, f) => [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f];
+  const sm = v => { const f = Math.min(1, Math.max(0, v)); return f * f * (3 - 2 * f); };
+  for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) {
+    const x = X0 + i * S, z = Z0 + j * S, y = arGroundY(x, z);
+    pos[k * 3] = x; pos[k * 3 + 1] = y; pos[k * 3 + 2] = z;
+    uv[k * 2] = x / TILE; uv[k * 2 + 1] = -z / TILE;
+    const n1 = arNoise(x / 9, z / 9), n2 = arNoise(x / 3.5 + 17, z / 3.5 - 5), v = .9 + .1 * n2;
+    let c = SNOW;
+    c = mix(c, GRASS, sm((n1 - .58) / .12) * .55);
+    c = mix(c, HEATH, sm((arNoise(x / 6 - 9, z / 6 + 3) - .7) / .1) * .45);
+    c = mix(c, MOSS, sm((.3 - n1) / .1) * .4);
+    const rd = arRoadDist(x, z);
+    c = mix(c, EARTH, sm((7.5 - rd) / 4) * (.35 + n2 * .25));                   // slush and earth trodden out from the street
+    if (y > 0) { const up = sm(y / 4); c = mix(c, mix(SCREE, DEAD, sm((n1 - .4) / .25)), up * .85); c = mix(c, CAP, sm((y - 7) / 4) * (.4 + .6 * n2)); }
+    col[k * 3] = c[0] * v; col[k * 3 + 1] = c[1] * v; col[k * 3 + 2] = c[2] * v;
+  }
+  const idx = [];
+  for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1; idx.push(a, c, b, b, c, d); }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  geo.setIndex(idx); geo.computeVertexNormals();
+  const tex = new THREE.TextureLoader().load(GROUND.src);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.magFilter = THREE.NearestFilter; tex.encoding = THREE.sRGBEncoding;
+  const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: tex, vertexColors: true }));
+  mesh.name = 'ArgentGround'; mesh.receiveShadow = true;
+  return mesh;
+}
+// The street as a strip of pixel mud laid on the ground: wet and rutted on the boardwalk
+// stretch, drier dirt with snow at the edges everywhere else. Paths: [[x,z],...] side tracks.
+function arPixelTex(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.encoding = THREE.sRGBEncoding; return t;
+}
+function arRoadMesh(paths) {
+  const mudTex = arPixelTex(48, 32, (g, w, h) => {
+    const pal = ['#4a3b30', '#56463a', '#3e3129', '#625244', '#6e6a6c', '#c9d1dc'];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const e = Math.min(y, h - 1 - y), rut = (Math.abs(y - h * .3) < 1.1 || Math.abs(y - h * .7) < 1.1) && Math.random() < .85, r = arNoise(x * .7, y * .9) + Math.random() * .25;
+      let i = rut ? 2 : r < .45 ? 0 : r < .8 ? 1 : 3;
+      if (e < 3 && Math.random() < .55 - e * .15) i = Math.random() < .5 ? 4 : 5;     // slush along the edges
+      if (!rut && Math.random() < .03) i = 5;
+      g.fillStyle = pal[i]; g.fillRect(x, y, 1, 1);
+    }
+  });
+  const pos = [], uv = [], col = [], idx = [];
+  const strip = (pts, wid, dirt) => {
+    let run = 0; const base = pos.length / 3;
+    pts.forEach((p, i) => {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1;
+      if (i) run += Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]);
+      const w = typeof wid === 'function' ? wid(p) : wid, nx = -dz / l * w / 2, nz = dx / l * w / 2;
+      const core = dirt ? 0 : arCore(p[1]) ? 1 : 0, k = core ? .82 : 1.12;
+      pos.push(p[0] + nx, .03, p[1] + nz, p[0] - nx, .03, p[1] - nz);
+      uv.push(run / 5, 0, run / 5, 1);
+      for (let q = 0; q < 2; q++) col.push(k, k * (core ? .98 : 1.02), k * (core ? .96 : 1.06));
+      if (i) { const o = base + (i - 1) * 2; idx.push(o, o + 2, o + 1, o + 1, o + 2, o + 3); }
+    });
+  };
+  // the main road, resampled every metre so the bends are smooth and the width can change
+  const pts = [];
+  for (let i = 0; i < AR_ROAD.length - 1; i++) {
+    const [ax, az] = AR_ROAD[i], [bx, bz] = AR_ROAD[i + 1], n = Math.ceil(Math.hypot(bx - ax, bz - az));
+    for (let s = 0; s < n; s++) { const t = s / n; pts.push([ax + (bx - ax) * t, az + (bz - az) * t]); }
+  }
+  pts.push(AR_ROAD[AR_ROAD.length - 1]);
+  // Chaikin twice: the corners come off
+  let sm = pts;
+  for (let r = 0; r < 2; r++) { const o = [sm[0]]; for (let i = 0; i < sm.length - 1; i++) { const [a, b] = [sm[i], sm[i + 1]]; o.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } o.push(sm[sm.length - 1]); sm = o; }
+  strip(sm, p => arCore(p[1]) ? 6.6 : 5.2 + .5 * Math.sin(p[0] * .3 + p[1] * .2), false);
+  for (const P of paths || []) strip(P.pts || P, P.w || 1.7, true);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  geo.setIndex(idx); geo.computeVertexNormals();
+  const mat = new THREE.MeshLambertMaterial({ map: mudTex, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+  const m = new THREE.Mesh(geo, mat); m.name = 'ArgentStreet'; m.renderOrder = 1; m.receiveShadow = true;
+  return m;
+}
+// Where a rock's foot really is, from its alpha: the lowest opaque row, and the middle of the
+// opaque pixels in the bottom three rows of it (frame pixels). Measured once per rock.
+function rockFoot(R) {
+  if (R.cx !== undefined) return R;
+  const im = IMG.rocks; if (!im || !im.naturalWidth) return null;
+  if (!rockFoot.data) {
+    const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+    const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+    try { rockFoot.data = g.getImageData(0, 0, c.width, c.height); } catch (e) { rockFoot.data = null; return null; }
+  }
+  const D = rockFoot.data, W = D.width, a = (x, y) => D.data[(y * W + x) * 4 + 3];
+  let cy = -1;
+  for (let y = Math.min(D.height, R.sh) - 1; y >= 0 && cy < 0; y--) for (let x = R.sx; x < R.sx + R.sw; x++) if (a(x, y) > 110) { cy = y; break; }
+  if (cy < 0) { R.cx = R.ax; R.cy = R.ay; R.bw = R.sw * .5; return R; }
+  let sum = 0, n = 0, lo = 1e9, hi = -1;
+  for (let y = Math.max(0, cy - 2); y <= cy; y++) for (let x = R.sx; x < R.sx + R.sw; x++) if (a(x, y) > 110) { const u = x - R.sx; sum += u; n++; if (u < lo) lo = u; if (u > hi) hi = u; }
+  R.cx = sum / n; R.cy = cy + 1; R.bw = Math.max(6, hi - lo + 1);
+  return R;
+}
 // ---- The outpost: Argent Ridge -----------------------------------------------
 // ======================================================================
 // A map of its own, on the far side of the raider road. Unlike the flats it is a
@@ -12460,30 +12516,67 @@ function fenceLine(B,axis,fixed,a,b,gaps=[],h=1.6){
   gaps.forEach(([g0,g1])=>[g0,g1].forEach(p=>{const x=axis==='x'?p:fixed,z=axis==='x'?fixed:p;B.box('timberDark',.5,h+1.4,.5,x,(h+1.4)/2,z);B.box('trim',.6,.12,.6,x,h+1.45,z);B.box('snow',.56,.08,.56,x,h+1.55,z);}));}
 
 /* ============================================================ layout */
-const VL={mapW:180,mapD:128,cx:0,cz:-10,fence:{x0:-88,x1:88,z0:-72,z1:52},streetZ:0,streetW:10};
-const BLD={
-  saloon:{x:-24,z:-14,ry:0},lodge:{x:24,z:-13,ry:0},bunkhouse:{x:-12,z:30,ry:Math.PI/2}};
+const VL={mapW:96,mapD:96,cx:-4,cz:-30,fence:AR_F,streetZ:0,streetW:6.6};
+const BLD={ /* Dec 16: the trading post and the lodge face each other across the boardwalk stretch; the dorm at the back of town */
+  saloon:{x:-12.6,z:-26,ry:Math.PI/2-.035},lodge:{x:12.6,z:-25,ry:-Math.PI/2+.045},bunkhouse:{x:-16,z:-56,ry:.04}};
 const STR=[ /* non-enterable: id,fn,x,z,ry, local footprint rects [x0,z0,x1,z1] */
- ['assay_office',B=>cabin(B,8,6,2.7,{dx:-1.6,wx:1.6,sign:'signBoard'}),0,-13,0,[[-4.3,-3.3,4.3,3.3]]],
- ['cabin_north_1',B=>cabin(B,6,5,2.5),-38,-12,0,[[-3.2,-2.7,3.2,2.7]]],
- ['barn_west',B=>barn(B,14,10,4.5),-52,-16,0,[[-7.3,-5.3,7.3,5.3]]],
- ['cabin_south_1',B=>cabin(B,6.5,5.5,2.5),22,20,Math.PI,[[-3.4,-2.9,3.4,2.9]]],
- ['cabin_south_2',B=>cabin(B,6,5,2.5,{wall:'siding',roof:'roofL'}),36,22,Math.PI,[[-3.2,-2.7,3.2,2.7]]],
- ['cabin_south_3',B=>cabin(B,6.5,5.5,2.5),50,20,Math.PI,[[-3.4,-2.9,3.4,2.9]]],
- ['tool_shed',B=>shed(B,5,4,2.4),-52,22,Math.PI,[[-2.7,-2.2,2.7,2.2]]],
- ['stable_barn',B=>barn(B,12,8,4,'roofS'),-48,38,Math.PI,[[-6.3,-4.3,6.3,4.3]]],
- ['mine_headframe',headframe,-62,-48,0,[[-4.3,-1.9,4.3,1.9],[6.2,-3.1,12.8,3.1],[-10.9,-2.1,-7.1,2.1]]],
- ['powerhouse',powerhouse,52,-30,0,[[-8.3,-5.0,8.3,5.0],[9.2,-1.8,11.4,2.9],[-6.0,-6.5,6.0,-5.0]]],
- ['tank_farm',tankFarm,72,-12,0,[[-10.8,-5.8,10.8,5.8]]],
- ['watchtower',watchtower,4,-46,0,[[-2.5,-2.5,2.5,2.5]]],
- ['water_tower',waterTower,62,16,0,[[-2.6,-2.6,2.6,2.6]]],
- ['outhouse_a',outhouse,-34,26,0,[[-.8,-.8,.8,.8]]],
+ ['assay_office',B=>cabin(B,8,6,2.7,{dx:-1.6,wx:1.6,sign:'signBoard'}),-11,-13,Math.PI/2+.06,[[-4.3,-3.3,4.3,3.3]]],
+ ['cabin_north_1',B=>cabin(B,6,5,2.5),-8,-39.5,Math.PI/2-.08,[[-3.2,-2.7,3.2,2.7]]],
+ ['barn_west',B=>barn(B,14,10,4.5),-30,-12,.05,[[-7.3,-5.3,7.3,5.3]]],
+ ['cabin_south_1',B=>cabin(B,6.5,5.5,2.5),-22,8.6,Math.PI-.06,[[-3.4,-2.9,3.4,2.9]]],
+ ['cabin_south_2',B=>cabin(B,6,5,2.5,{wall:'siding',roof:'roofL'}),-12.5,8.8,Math.PI+.07,[[-3.2,-2.7,3.2,2.7]]],
+ ['cabin_south_3',B=>cabin(B,6.5,5.5,2.5),9.4,-12,-Math.PI/2+.07,[[-3.4,-2.9,3.4,2.9]]],
+ ['tool_shed',B=>shed(B,5,4,2.4),-30,9.6,Math.PI,[[-2.7,-2.2,2.7,2.2]]],
+ ['stable_barn',B=>barn(B,12,8,4,'roofS'),26,-40,-Math.PI/2+.04,[[-6.3,-4.3,6.3,4.3]]],
+ ['mine_headframe',headframe,GATE_XZ[0],GATE_XZ[1],0,[[-4.3,-1.9,4.3,1.9],[6.2,-3.1,12.8,3.1],[-10.9,-2.1,-7.1,2.1]]],
+ ['powerhouse',powerhouse,27.5,-60,Math.PI,[[-8.3,-5.0,8.3,5.0],[9.2,-1.8,11.4,2.9],[-6.0,-6.5,6.0,-5.0]]],
+ ['tank_farm',tankFarm,28,-3.5,0,[[-10.8,-5.8,10.8,5.8]]],
+ ['watchtower',watchtower,-40,-30,.1,[[-2.5,-2.5,2.5,2.5]]],
+ ['water_tower',waterTower,31,8.5,0,[[-2.6,-2.6,2.6,2.6]]],
+ ['outhouse_a',outhouse,-26,-41,.2,[[-.8,-.8,.8,.8]]],
+ /* two dummies on the street, out of the same kit as the rest (not enterable) */
+ ['dummy_store',B=>cabin(B,7,6,2.7,{wall:'siding',roof:'roofL'}),10.2,-38,-Math.PI/2-.05,[[-3.7,-3.2,3.7,3.2]]],
+ ['dummy_cabin',B=>cabin(B,6,5,2.5),-1,-46,Math.PI/2+.05,[[-3.2,-2.7,3.2,2.7]]],
 ];
 /* world-space helpers */
 const wxz=(b,x,z)=>{const c=Math.cos(b.ry),s=Math.sin(b.ry);return[b.x+x*c+z*s,b.z-x*s+z*c];};
 function wrect(b,r){const p=[wxz(b,r[0],r[1]),wxz(b,r[2],r[1]),wxz(b,r[2],r[3]),wxz(b,r[0],r[3])];
   return[Math.min(...p.map(a=>a[0])),Math.min(...p.map(a=>a[1])),Math.max(...p.map(a=>a[0])),Math.max(...p.map(a=>a[1]))].map(v=>+v.toFixed(2));}
 
+/* ---- v2 (Dec 16): weathered pixel wood for the boardwalks and fences, rusty pixel steel for the mine carts ----
+   The kit's plank textures ('timber', 'timberDark') came out of tex() as 43 px images whose colours posterised to
+   dark red, olive and near-black bands: the red/green/yellow stripes. These are drawn straight at pixel size instead. */
+function arPix(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;t.encoding=ENC;return t;}
+function arWoodTex(pal,grain,seed,vert=false){
+  return arPix(32,32,(g,w,h)=>{let s=seed;const r=()=>(s=(s*1664525+1013904223)%4294967296)/4294967296;
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const u=vert?y:x,v=vert?x:y;let i=1;
+      const n=r();if(n<.18)i=0;else if(n>.86)i=2;
+      if((v*7+Math.floor(u/9))%11===0&&r()<.6)i=0;                 // grain streaks along the board
+      if(r()<.025)i=3;                                             // knots and nail holes
+      g.fillStyle=pal[i];g.fillRect(x,y,1,1);}
+    for(let k=0;k<5;k++){g.fillStyle=grain;g.fillRect(Math.floor(r()*w),Math.floor(r()*h),vert?1:2+Math.floor(r()*4),vert?2+Math.floor(r()*4):1);}});}
+function arRustTex(){
+  return arPix(32,32,(g,w,h)=>{let s=913;const r=()=>(s=(s*1664525+1013904223)%4294967296)/4294967296;const pal=['#6e442c','#7d4e31','#5c3a28','#8a5a38','#4a3226','#9a6840'];
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const n=r();g.fillStyle=pal[n<.3?0:n<.55?1:n<.75?2:n<.9?3:n<.97?4:5];g.fillRect(x,y,1,1);}
+    for(let k=0;k<6;k++){g.fillStyle='#3e2a20';g.fillRect(Math.floor(r()*30),Math.floor(r()*30),2,3);}});}
+[['bwA',['#5e5247','#6d6053','#7b6d5e','#463d35']],['bwB',['#665a4d','#75685a','#837565','#4c433a']],['bwC',['#585247','#676054','#756d60','#423d36']],
+ ['bwD',['#6b5c4b','#7a6a57','#887762','#504437']],['bwE',['#615a52','#706860','#7e766d','#494440']]].forEach(([k,p])=>std(k,{map:arWoodTex(p,'#4a4038',k.charCodeAt(2)*97+11)}));
+std('bwDark',{map:arWoodTex(['#3f3831','#4a423a','#554c43','#302b26'],'#2c2722',5)});
+std('bwEdge',{map:arWoodTex(['#4d443b','#594f44','#655a4e','#3a332d'],'#332d28',9,true)});
+std('bwPost',{map:arWoodTex(['#55493d','#625548','#6f6153','#3f362e'],'#352e28',13,true)});
+std('bwNail',{color:C('#2e2a27')});
+std('bwSnow',{color:C('#e3e9f1')});
+std('fenceWood',{map:arWoodTex(['#5b5045','#695d50','#76695b','#443c34'],'#463d35',21)});
+std('fencePost',{map:arWoodTex(['#4c433a','#584e43','#64594d','#38312b'],'#332d28',23,true)});
+std('cartRust',{map:arRustTex()});
+std('cartRim',{map:arRustTex(),color:C('#c9b4a4')});
+std('cartStrap',{color:C('#3a3330')});
+std('cartFrame',{map:arWoodTex(['#3f3831','#4a423a','#554c43','#302b26'],'#2c2722',5)});
+std('cartIron',{color:C('#2f2d2c')});
+std('cartHub',{color:C('#5a4636')});
+std('cartRivet',{color:C('#a8764e')});
+std('cartOre',{color:C('#4b4744')});
 function makeVillage(){
   rs=RS_BUNK;solids=[];lamps=[];WALLS={};
   const root=new NT.Group();root.name='Village_Exterior';
@@ -12533,38 +12626,49 @@ function makeVillage(){
   STR.forEach(([id,fn,x,z,ry,fp])=>{addG(id,fn,x,z,ry);if(fp)fp.forEach((r,i)=>C_(id+(fp.length>1?'_'+i:''),'structure',wrect({x,z,ry},r)));});
   /* world props */
   BE=new Batch();const P=BE;
-  for(let x=-70;x<=70;x+=14){lampPost(P,x,5.8,0);C_('lamp_s_'+x,'prop',[x-.2,5.6,x+.2,6.0]);}
-  for(let x=-63;x<=77;x+=14){if(Math.abs(x+24)<2.5||Math.abs(x-24)<2.5)continue;lampPost(P,x,-3.7,Math.PI);C_('lamp_n_'+x,'prop',[x-.2,-3.9,x+.2,-3.5]);}
-  const propAt=(fn,x,z,hw,hd,id,...a)=>{fn(P,x,z,...a);C_(id,'prop',[x-hw,z-hd,x+hw,z+hd]);};
-  propAt(crateStack,-14.5,-7.3,.9,.9,'crates_saloon_E');propAt(barrelGroup,-31.5,-6.6,.7,.6,'barrels_saloon_W');
-  propAt(crateStack,12.5,-7,.9,.9,'crates_lodge_W');propAt(barrelGroup,-9,-8.6,.7,.6,'barrels_assay');
-  propAt(crateStack,-5,-8.5,.9,.9,'crates_assay');
-  propAt(oreHeap,-70,-38,1.6,1.6,'ore_heap_1');propAt(oreHeap,-48,-52,1.6,1.6,'ore_heap_2',1.3);
-  propAt(crateStack,40,-24,.9,.9,'crates_power');propAt(barrelGroup,76,2,.7,.6,'barrels_tank');
-  propAt(crateStack,-56,8,.9,.9,'crates_barn');propAt(barrelGroup,-40,-6.6,.7,.6,'barrels_cabin');
-  /* woodpiles */
-  [[-36,31,0],[16,-18.5,0],[54,28,0]].forEach(([x,z,ry],i)=>{P.push(T(x,0,z,0,ry,0));woodpile(P,3,4);P.pop();C_('woodpile_'+i,'prop',[x-1.6,z-.7,x+1.6,z+.7]);});
+  /* street lamps: along the road every 11 m or so, side to side, never in anything, arm over the road */
+  const lampsAt=[];
+  {let run=0,side=1;for(let i=0;i<AR_ROAD.length-1;i++){const [ax,az]=AR_ROAD[i],[bx,bz]=AR_ROAD[i+1],L=Math.hypot(bx-ax,bz-az),ux=(bx-ax)/L,uz=(bz-az)/L;
+    for(let s=0;s<L;s+=1){run+=1;if(run<11)continue;const x=ax+ux*s,z=az+uz*s;if(x<AR_F.x0+3||z<AR_F.z0+3)continue;const off=3.2;
+      const lx=x-uz*off*side,lz=z+ux*off*side;
+      if(col.some(c=>lx>c.rect[0]-1.2&&lx<c.rect[2]+1.2&&lz>c.rect[1]-1.2&&lz<c.rect[3]+1.2))continue;
+      run=0;lampsAt.push([+lx.toFixed(2),+lz.toFixed(2),Math.atan2(ux*side,uz*side)]);side=-side;}}}
+  lampsAt.forEach(([x,z,ry],i)=>{lampPost(P,x,z,ry);C_('lamp_'+i,'prop',[x-.2,z-.2,x+.2,z+.2]);});
   /* bunkhouse yard: genset set + power pole */
   {const b=BLD.bunkhouse;const g=wxz(b,0,12);genset(P,g[0],g[1],0);drum(P,g[0]+2.2,g[1]-.3,'drumRed');drum(P,g[0]+2.8,g[1]+.2,'drumGreen');C_('bunk_genset','prop',[g[0]-1.3,g[1]-.8,g[0]+3.2,g[1]+.8]);
-   pole(P,-34.5,12);C_('pole_bunk','prop',[-34.7,11.8,-34.3,12.2]);pole(P,3,-8);C_('pole_street','prop',[2.8,-8.2,3.2,-7.8]);}
+   pole(P,-24,-46);C_('pole_bunk','prop',[-24.2,-46.2,-23.8,-45.8]);pole(P,-5.5,-8);C_('pole_street','prop',[-5.7,-8.2,-5.3,-7.8]);}
   const pg=new NT.Group();pg.name='Props';BE.build(pg);root.add(pg);
-  /* boardwalk */
-  BE=new Batch();boardwalk(BE,-36,-11.5,-5.6,-4.4);boardwalk(BE,11,34,-5.6,-4.4);boardwalk(BE,-8,8,-5.6,-4.4);
+  /* boardwalks (v2, Dec 16): raised frontier walkways of weathered pixel boards, plank seams across the walk,
+     a kickboard and an edge beam down each side, support posts with a hitching rail on the street side, snow along the edges */
+  BE=new Batch();
+  {const BW=['bwA','bwB','bwC','bwD','bwE'], xAt=z=>{for(let i=0;i<AR_ROAD.length-1;i++){const [ax,az]=AR_ROAD[i],[bx,bz]=AR_ROAD[i+1];if((z<=az&&z>=bz)||(z>=az&&z<=bz)){const t=(z-az)/((bz-az)||1);return ax+(bx-ax)*t;}}return 0;};
+   let pk=0;
+   for(let z=AR_CORE[0];z>AR_CORE[1]+.01;z-=3.83){const z2=Math.max(AR_CORE[1],z-3.83),x1=xAt(z),x2=xAt(z2),dx=x2-x1,dz=z2-z,l=Math.hypot(dx,dz),nx=-dz/l,nz=dx/l;
+     for(const sd of [-1,1]){const cx=(x1+x2)/2+nx*4.4*sd,cz=(z+z2)/2+nz*4.4*sd;BE.push(T(cx,0,cz,0,Math.atan2(-dz,dx),0));
+       const a=-l/2-.04,b=l/2+.04,L=b-a,m=(a+b)/2,inw=-sd;          // local +z: across; inw: toward the street
+       BE.box('bwDark',L,.2,2.1,m,.16,0);                             // the frame under the deck
+       for(let x=a+.02;x<b-.05;x+=.3,pk++){const w=Math.min(.26,b-.04-x);let k=Math.floor(rnd()*5);if(k===(pk%5)&&rnd()<.5)k=(k+1+Math.floor(rnd()*3))%5;
+         BE.box(BW[k],w,.07,2.16,x+w/2,.335,0);
+         if(rnd()<.35)BE.box('bwNail',.03,.012,.03,x+w/2,.372,rnd()<.5?.92:-.92);}
+       for(const e of [-1,1]){BE.box('bwEdge',L,.26,.08,m,.17,e*1.1);            // edge beam / kickboard
+         BE.box('bwSnow',L,.025,.2+rnd()*.08,m,.375,e*.97);}                     // snow dusting along the edges
+       for(let x=a+.5;x<b;x+=2.3){const zz=inw*1.12;BE.box('bwPost',.15,1.05,.15,x,.52,zz);BE.box('bwSnow',.19,.04,.19,x,1.06,zz);
+         BE.box('bwPost',.12,.34,.12,x,.1,-inw*1.02);}
+       BE.box('bwPost',L,.09,.09,m,.86,inw*1.12);                                  // the hitching rail
+       BE.pop();}}}
   const bg=new NT.Group();bg.name='Boardwalk';BE.build(bg);root.add(bg);
-  /* perimeter fence with gates at the street */
+  /* perimeter fence: the west gate (the road in) and the north gap (up to the mine) */
   BE=new Batch();const F=VL.fence;
-  fenceLine(BE,'x',F.z0,F.x0,F.x1);fenceLine(BE,'x',F.z1,F.x0,F.x1);
-  fenceLine(BE,'z',F.x0,F.z0,F.z1,[[-5,5]]);fenceLine(BE,'z',F.x1,F.z0,F.z1,[[-5,5]]);
+  fenceLine(BE,'x',F.z0,F.x0,F.x1,[TOWN_GAP]);fenceLine(BE,'x',F.z1,F.x0,F.x1);
+  fenceLine(BE,'z',F.x0,F.z0,F.z1,[[-5,5]]);fenceLine(BE,'z',F.x1,F.z0,F.z1);
+  {const G=GATE.F;fenceLine(BE,'x',G.z1,G.x0,G.x1,[GATE.gap]);fenceLine(BE,'z',G.x0,G.z0,G.z1);fenceLine(BE,'z',G.x1,G.z0,G.z1);}
   const fg=new NT.Group();fg.name='Perimeter_Fence';BE.build(fg);root.add(fg);
-  const fr=.25;C_('fence_N','fence',[F.x0,F.z0-fr,F.x1,F.z0+fr]);C_('fence_S','fence',[F.x0,F.z1-fr,F.x1,F.z1+fr]);
+  const fr=.25;C_('fence_N_w','fence',[F.x0,F.z0-fr,TOWN_GAP[0],F.z0+fr]);C_('fence_N_e','fence',[TOWN_GAP[1],F.z0-fr,F.x1,F.z0+fr]);C_('fence_S','fence',[F.x0,F.z1-fr,F.x1,F.z1+fr]);
   C_('fence_W_n','fence',[F.x0-fr,F.z0,F.x0+fr,-5]);C_('fence_W_s','fence',[F.x0-fr,5,F.x0+fr,F.z1]);
-  C_('fence_E_n','fence',[F.x1-fr,F.z0,F.x1+fr,-5]);C_('fence_E_s','fence',[F.x1-fr,5,F.x1+fr,F.z1]);
-  /* OPTIONAL ground + street (delete these nodes if the game draws its own) */
-  BE=new Batch();BE.box('ground',VL.mapW,.2,VL.mapD,VL.cx,-.1,VL.cz);BE.box('street',VL.mapW-4,.04,VL.streetW,0,.02,0);
-  BE.box('street',VL.streetW,.04,60,0,.02,24);BE.box('street',5,.04,50,-11,.021,-30);
-  const gg=new NT.Group();gg.name='ground_snow_OPTIONAL';BE.build(gg,{cast:false});root.add(gg);
-  const layout={units:'metres',up:'+Y',origin:'street centre line, x east, z south (towards camera)',groundY:0,
-    map:{width:VL.mapW,depth:VL.mapD,center:[VL.cx,VL.cz],playable_fence:VL.fence,gates:[{side:'west',z:[-5,5]},{side:'east',z:[-5,5]}]},
+  C_('fence_E','fence',[F.x1-fr,F.z0,F.x1+fr,F.z1]);
+  /* (the old flat ground slab and grey street boxes are gone: the game lays its own ground, arTerrain, and the mud street, arRoadMesh) */
+  const layout={units:'metres',up:'+Y',origin:'x east, z south (towards camera)',groundY:0,lampsAt,
+    map:{width:VL.mapW,depth:VL.mapD,center:[VL.cx,VL.cz],playable_fence:VL.fence,gates:[{side:'west',z:[-5,5]},{side:'north',x:TOWN_GAP}]},
     buildings:Object.fromEntries(Object.entries(BLD).map(([k,v])=>[k,{x:v.x,z:v.z,rotation_y_rad:+v.ry.toFixed(4),node:{bunkhouse:'Bunkhouse',saloon:'Saloon_TradingPost',lodge:'Wardens_Lodge'}[k]}])),
     doors,collision:col,
     collision_note:'rects are [x0,z0,x1,z1] in world metres. type building/structure/fence/prop = solid; rail = thin solid (gaps are the stairs). Walk speed collision should use the player radius against these, not mesh bounds.',
@@ -12586,99 +12690,116 @@ function dressVillage(v){
   const group=(name,fn,x=0,z=0,ry=0)=>{BE=new Batch();fn(BE);const g=new NT.Group();g.name=name;g.position.set(x,0,z);g.rotation.y=ry;BE.build(g);root.add(g);};
   rs=20261005;
 
-  /* ---- more roofs: a back lane north of the street, and houses out toward each corner.
-     id, builder, x, z, turn, footprint in its own frame. Doors face south unless turned. */
+  /* ---- Dec 16 camp rebuild: a few more roofs off the street */
   const HOUSES=[
-    ['cabin_back_1',B=>cabin(B,6,5,2.5),-26,-34,0,[-3.2,-2.7,3.2,2.7]],
-    ['cabin_back_2',B=>cabin(B,6.5,5.5,2.5,{wall:'siding',roof:'roofL'}),18,-34,0,[-3.4,-2.9,3.4,2.9]],
-    ['cabin_back_3',B=>cabin(B,6,5,2.5),33,-37,0,[-3.2,-2.7,3.2,2.7]],
-    ['shed_back',B=>shed(B,5,4,2.4),-3,-31,0,[-2.7,-2.2,2.7,2.2]],
-    ['cabin_far_n',B=>cabin(B,6.5,5.5,2.5),27,-58,0,[-3.4,-2.9,3.4,2.9]],
-    ['cabin_nw',B=>cabin(B,6,5,2.5,{wall:'siding',roof:'roofL'}),-77,-22,0,[-3.2,-2.7,3.2,2.7]],
-    ['cabin_ne',B=>cabin(B,6,5,2.5),75,-46,0,[-3.2,-2.7,3.2,2.7]],
-    ['cabin_se_1',B=>cabin(B,6.5,5.5,2.5),66,36,0,[-3.4,-2.9,3.4,2.9]],
-    ['cabin_se_2',B=>cabin(B,6,5,2.5,{wall:'siding',roof:'roofL'}),30,41,0,[-3.2,-2.7,3.2,2.7]],
-    ['shed_se',B=>shed(B,5,4,2.4),79,28,0,[-2.7,-2.2,2.7,2.2]],
-    ['cabin_sw',B=>cabin(B,6,5,2.5),-73,36,0,[-3.2,-2.7,3.2,2.7]],
-    ['shed_w',B=>shed(B,5,4,2.4),-76,12,0,[-2.7,-2.2,2.7,2.2]],
-    ['outhouse_b',outhouse,42,-44,0,[-.8,-.8,.8,.8]],
-    ['outhouse_c',outhouse,60,44,0,[-.8,-.8,.8,.8]]
+    ['shed_w1',B=>shed(B,5,4,2.4),-40,-63,.12,[-2.7,-2.2,2.7,2.2]],
+    ['shed_w2',B=>shed(B,5,4,2.4),-31,-67,-.08,[-2.7,-2.2,2.7,2.2]],
+    ['shed_e1',B=>shed(B,5,4,2.4),35,-25,-Math.PI/2+.1,[-2.7,-2.2,2.7,2.2]],
+    ['cabin_back',B=>cabin(B,6,5,2.5,{wall:'siding',roof:'roofL'}),-26,-27,Math.PI/2+.1,[-3.2,-2.7,3.2,2.7]],
+    ['outhouse_b',outhouse,22,-16,0,[-.8,-.8,.8,.8]]
   ];
   HOUSES.forEach(([id,fn,x,z,ry,fp])=>{group(id,fn,x,z,ry);C_(id,'structure',wrect({x,z,ry},fp));});
 
-  /* ---- trodden paths off the street, to where people actually go. [x0,z0,x1,z1] */
-  const PATHS=[
-    [-19.1,5,-16.9,16],                       // the bunkhouse steps
-    [-34.1,-31,-31.9,-5],[-34.1,-31.5,-26,-29.5],   // round the saloon to the back lane
-    [16.9,-30.5,19.1,-5],[19.1,-30.5,33,-28.5],[31.9,-33.5,34.1,-28.5],
-    [-12,-30.5,-3,-28.5],
-    [28.9,5,31.1,37.5],[64.9,5,67.1,32.5],[67.1,27,76,29],
-    [-61.1,5,-58.9,40],[-72,33,-61.1,35],[-76,12.9,-61.1,15.1],
-    [-71.1,-44,-68.9,-5],[-78,-19.5,-71.1,-17.5],
-    [44.9,-24,47.1,-5],[25.9,-54,28.1,-37],[19.1,-39,25.9,-37]
+  /* ---- trodden paths off the street, drawn by the game as dirt strips (layout.paths) */
+  const bd=layout.doors.find(d=>d.id==='bunkhouse_door');
+  layout.paths=[
+    [bd?bd.approach_world:[-2.6,-62.5],[4,-61.6],[11.6,-60.2]],
+    [[-17.5,-2],[-20.8,-9],[-21,-20],[-21.2,-31],[-27,-38],[-33.5,-42]],
+    [[1,-16.4],[10,-16.5],[18.8,-17],[21.5,-21.5]],
+    [[14,-80.4],[14.4,-86],[15,-92.4]],
+    [[-36,-4],[-37.5,-18]]
   ];
-  group('Paths',B=>PATHS.forEach(([x0,z0,x1,z1],i)=>B.box('path',x1-x0,.03+.002*(i%3),z1-z0,(x0+x1)/2,.016,(z0+z1)/2)));
 
-  /* ---- the mine track: from the headframe east to the lane, with a cart stood on it */
-  group('Mine_Track',B=>{
-    const z=-43.2,x0=-56,x1=-14;
-    for(let x=x0;x<=x1;x+=.8)B.box('timberDark',.22,.08,1.5,x,.04,z);
-    [-.5,.5].forEach(o=>B.box('iron',x1-x0,.08,.08,(x0+x1)/2,.12,z+o));
-    B.box('timberDark',.5,.6,1.7,x1+.2,.3,z);                               // the buffer at the end of it
-    const cx=-31;B.box('rust',1.9,.75,1.15,cx,.75,z);B.box('ore',1.6,.2,.9,cx,1.2,z);
-    [[-.6,-.5],[.6,-.5],[-.6,.5],[.6,.5]].forEach(([a,b])=>B.cylZ('iron',.2,.12,cx+a,.26,z+b,10));
-  });
-  C_('ore_cart','prop',[-32,-43.9,-30,-42.5]);C_('track_buffer','prop',[-14.1,-44.1,-13.5,-42.3]);
-
-  /* ---- yards: a corral by the stable, and a fenced plot behind the south cabins */
-  group('Yards',B=>{
-    fenceLine(B,'x',34.5,-40,-31,[[-37,-35]],1.1);fenceLine(B,'x',45,-40,-31,[],1.1);
-    fenceLine(B,'z',-40,34.5,45,[],1.1);fenceLine(B,'z',-31,34.5,45,[],1.1);
-    fenceLine(B,'x',27,18,54,[[29,31]],1.1);fenceLine(B,'x',33.5,18,54,[],1.1);
-    fenceLine(B,'z',18,27,33.5,[],1.1);fenceLine(B,'z',54,27,33.5,[],1.1);
-  });
-  [['corral_n_w',[-40,34.4,-37,34.6]],['corral_n_e',[-35,34.4,-31,34.6]],['corral_s',[-40,44.9,-31,45.1]],['corral_w',[-40.1,34.5,-39.9,45]],['corral_e',[-31.1,34.5,-30.9,45]],
-   ['plot_n_w',[18,26.9,29,27.1]],['plot_n_e',[31,26.9,54,27.1]],['plot_s',[18,33.4,54,33.6]],['plot_w',[17.9,27,18.1,33.5]],['plot_e',[53.9,27,54.1,33.5]]
-  ].forEach(([id,r])=>C_(id,'rail',r));
-
-  /* ---- stores and firewood, by every door that would have them */
+  /* ---- mining kit: track, carts, tailings, a sluice, lumber, tents, a laundry line, fire pits */
   const P=new Batch();
   const put=(fn,x,z,hw,hd,id,...a)=>{fn(P,x,z,...a);C_(id,'prop',[x-hw,z-hd,x+hw,z+hd]);};
-  [[-21.5,-33.6],[13.4,-33.2],[37.5,-36.5],[70.5,36.4],[25.5,41.5],[-68.5,36.5],[-72.6,-21.5],[79.4,-45.6],[-45,-9.5],[58,-22]]
-    .forEach(([x,z],i)=>put(i%2?barrelGroup:crateStack,x,z,.9,.9,'stores_'+i));
-  [[-26,-30.6,0],[18,-30.3,0],[33,-33.5,0],[27,-54.3,0],[-77,-18.4,0],[66,39.9,0],[30,44.6,0],[-73,39.7,0],[-80.5,12,Math.PI/2],[75,-42.4,0],[-56,-22.5,0],[8,-17.2,0]]
-    .forEach(([x,z,ry],i)=>{P.push(T(x,0,z,0,ry,0));woodpile(P,3,3+i%2);P.pop();C_('firewood_'+i,'prop',ry?[x-.7,z-1.6,x+.7,z+1.6]:[x-1.6,z-.7,x+1.6,z+.7]);});
-  put(oreHeap,-22,-47,1.5,1.5,'ore_heap_3',.9);put(oreHeap,-40,-40,1.3,1.3,'ore_heap_4',.8);
-  [[-34,40],[-37.5,42.5],[36,30],[48,31]].forEach(([x,z],i)=>put(barrelGroup,x,z,.7,.6,'yard_barrels_'+i));
-  /* a lamp wherever a path leaves the light of the street */
-  [[-33,-30,0],[18,-29.5,0],[30,24,0],[66,24,0],[-60,24,0],[-70,-30,0],[27,-45,0],[-18,11,0]]
-    .forEach(([x,z,ry],i)=>{lampPost(P,x-1.4,z,ry);C_('lamp_path_'+i,'prop',[x-1.6,z-.2,x-1.2,z+.2]);});
+  const track=(pts)=>{for(let i=0;i<pts.length-1;i++){const [ax,az]=pts[i],[bx,bz]=pts[i+1],dx=bx-ax,dz=bz-az,L=Math.hypot(dx,dz),ry=Math.atan2(-dz,dx);
+    P.push(T((ax+bx)/2,0,(az+bz)/2,0,ry,0));for(let s=-L/2+.3;s<=L/2;s+=.8)P.box('timberDark',.22,.08,1.5,s,.04,0);
+    [-.5,.5].forEach(o=>P.box('iron',L+.1,.08,.08,0,.12,o));P.pop();}};
+  /* v2: a proper mine cart. Local x runs along the rails (gauge 1.0 m, rails at +-0.5). A tapered riveted steel tub,
+     rusty pixel texture, a rim, a chassis on 4 spoked wheels that sit on the rails, ore lumps in some of them */
+  const cartBody=(P,ore)=>{P.push(T(0,0,0));
+    P.box('cartFrame',1.7,.12,.9,0,.5,0);
+    [[-.52,-.5],[.52,-.5],[-.52,.5],[.52,.5]].forEach(([a,b])=>{P.cylZ('cartIron',.24,.09,a,.3,b*1.06,12);P.cylZ('cartHub',.08,.12,a,.3,b*1.06,8);
+      for(let k=0;k<3;k++)P.box('cartIron',.035,.4,.03,a,.3,b*1.1,0,0,k*Math.PI/3);});
+    [-.52,.52].forEach(a=>P.cylZ('cartIron',.045,1.2,a,.3,0,6));
+    P.add('cartRust',cylG(.8,.62,.72,4),TS(0,.94,0,0,Math.PI/4,0,1.2,1,.82));
+    P.box('cartRim',2.04,.08,.07,0,1.32,.64);P.box('cartRim',2.04,.08,.07,0,1.32,-.64);P.box('cartRim',.07,.08,1.34,1.0,1.32,0);P.box('cartRim',.07,.08,1.34,-1.0,1.32,0);
+    for(const sx of [-1,1])for(const sz of [-1,1]){P.sph('cartRivet',.028,sx*.86,.8,sz*.58,1,1,1,6);P.sph('cartRivet',.028,sx*.76,1.14,sz*.63,1,1,1,6);}
+    [-.5,.5].forEach(a=>{P.box('cartStrap',.06,.74,1.3,a,.94,0);});
+    if(ore){[[-.35,0,.05,.24],[.15,.05,-.12,.28],[.45,-.02,.15,.2],[-.05,.12,.22,.19],[.1,.16,.02,.22],[-.5,.08,-.15,.16]].forEach(([a,b,c,r],k)=>P.sph(k%2?'ore':'cartOre',r,a,1.2+b,c,1.2,.8,1,6));}
+    P.pop();};
+  const cart=(x,z,ry,id,ore=true)=>{P.push(T(x,0,z,0,ry,0));cartBody(P,ore);P.pop();C_(id,'prop',wrect({x,z,ry},[-1.05,-.7,1.05,.7]));};
+  const tailings=(x,z,s,id)=>{oreHeap(P,x,z,s);for(let k=0;k<7;k++){const a=k*.9+s,r=2.1*s*rr(.85,1.15);P.box(k%2?'stone':'ore',rr(.3,.6),rr(.2,.4),rr(.3,.6),x+Math.cos(a)*r,.12,z+Math.sin(a)*r,rr(0,3));}C_(id,'prop',[x-1.6*s,z-1.6*s,x+1.6*s,z+1.6*s]);};
+  const sluice=(ax,az,bx,bz,y0,y1,id)=>{const dx=bx-ax,dz=bz-az,L=Math.hypot(dx,dz),ry=Math.atan2(-dz,dx),pt=Math.atan2(y1-y0,L),ym=(y0+y1)/2;
+    P.push(T((ax+bx)/2,0,(az+bz)/2,0,ry,0));
+    P.box('timber',L+.2,.08,.9,0,ym,0,0,0,pt);[-.45,.45].forEach(o=>P.box('timberDark',L+.2,.4,.07,0,ym+.18,o,0,0,pt));P.box('ice',L,.03,.76,0,ym+.08,0,0,0,pt);
+    for(let s=-L/2+.4;s<=L/2;s+=1.8){const y=y0+(s+L/2)/L*(y1-y0);[-.5,.5].forEach(o=>P.box('timberDark',.14,y,.14,s,y/2,o));P.box('timberDark',.12,.12,1.1,s,y-.12,0);}
+    P.pop();for(let s=0;s<=1.001;s+=.25)C_(id+'_'+Math.round(s*4),'prop',[ax+dx*s-.6,az+dz*s-.6,ax+dx*s+.6,az+dz*s+.6]);};
+  const lumber=(x,z,ry,id)=>{P.push(T(x,0,z,0,ry,0));for(let r=0;r<5;r++){for(let k=0;k<6;k++)P.box(r%2?'woodDark':'timberDark',3.2,.12,.26,0,.1+r*.17,-.75+k*.3);P.box('timberDark',.12,.05,1.7,-1.2,.19+r*.17,0);P.box('timberDark',.12,.05,1.7,1.2,.19+r*.17,0);}
+    P.box('snow',2.2,.06,.9,.2,.97,0);P.pop();C_(id,'prop',wrect({x,z,ry},[-1.7,-.9,1.7,.9]));};
+  const laundry=(ax,az,bx,bz,id)=>{const dx=bx-ax,dz=bz-az,L=Math.hypot(dx,dz),ry=Math.atan2(-dz,dx),K=['sheet','blanketR','tarp','blanketG','sack','sheet'];
+    P.push(T((ax+bx)/2,0,(az+bz)/2,0,ry,0));[-L/2,L/2].forEach(s=>{P.box('timberDark',.14,2.2,.14,s,1.1,0);P.box('timberDark',.5,.08,.08,s,2.05,0);});
+    P.box('rope',L,.02,.02,0,1.98,0);for(let s=-L/2+.6,k=0;s<L/2-.5;s+=rr(.75,1.05),k++){const w=rr(.45,.75),h=rr(.55,.95);P.box(K[k%K.length],w,h,.03,s,1.98-h/2,0,0,rr(-.04,.04),rr(-.05,.05));}
+    P.pop();C_(id+'_a','prop',[ax-.2,az-.2,ax+.2,az+.2]);C_(id+'_b','prop',[bx-.2,bz-.2,bx+.2,bz+.2]);};
+  layout.fires=[];
+  const firePit=(x,z,id)=>{for(let k=0;k<9;k++){const a=k/9*6.283;P.box('stone',.32,.22,.26,x+Math.cos(a)*.62,.11,z+Math.sin(a)*.62,-a);}
+    P.cylX('logCol',.08,.9,x,.12,z);P.cylZ('logCol',.08,.9,x,.16,z);P.box('fire',.4,.06,.4,x,.08,z,.4);layout.fires.push([x,z]);C_(id,'prop',[x-.8,z-.8,x+.8,z+.8]);};
+  /* the town end of the track, from the north gap along the fence to the tailings */
+  track([[16.8,-73.9],[16.8,-71.8],[18.4,-70.4],[31,-70.3]]);P.box('timberDark',.5,.6,1.7,31.3,.3,-70.3);C_('track_buffer','prop',[31,-71.2,31.6,-69.4]);
+  cart(24.5,-70.3,0,'ore_cart_town',true);tailings(35.6,-70.2,1.6,'tailings_town');tailings(-43.5,-69.5,1.2,'tailings_w');
+  sluice(19.6,-31,31.6,-23,.5,2.0,'sluice');
+  lumber(21,-12.5,0,'lumber_1');lumber(-36,-21,.1,'lumber_2');lumber(4.5,-56,-Math.PI/2+.1,'lumber_3');
+  [[-1,-67,Math.PI/2],[17.5,-28,Math.PI/2],[-17,-34.5,0]].forEach(([x,z,ry],i)=>{P.push(T(x,0,z,0,ry,0));woodpile(P,3,3+i%2);P.pop();C_('firewood_'+i,'prop',wrect({x,z,ry},[-1.6,-.7,1.6,.7]));});
+  put(crateStack,-6.6,-18.4,.9,.9,'crates_trade');put(barrelGroup,7.6,-33.3,.7,.6,'barrels_lodge');put(barrelGroup,-27,-5.2,.7,.6,'barrels_barn');
+  put(crateStack,-44.5,-7.5,.9,.9,'crates_gate');put(barrelGroup,19.5,-67,.7,.6,'barrels_track');put(crateStack,-33,-62,.9,.9,'crates_sheds');
+  put(barrelGroup,-29,-52.5,.7,.6,'barrels_tents');put(crateStack,24,-18.5,.9,.9,'crates_sluice');
+  laundry(-40,-57.6,-34,-58.4,'laundry_1');laundry(-25,12.5,-18.5,12.7,'laundry_2');
+  firePit(-35.6,-47.4,'fire_tents');firePit(27,-14.5,'fire_sluice');
+  layout.tents=[[-38.6,-44,.35],[-33,-50.6,-.25],[-41.2,-52.4,.55],[-30.6,-45.2,-.9]];
+  layout.tents.forEach(([x,z,ry],i)=>C_('tent_'+i,'structure',wrect({x,z,ry},[-1.9,-1.5,1.9,1.5])));
+  /* Dorothy's spot, just inside the west gate: a gravel pad, a wheel stop, four posts and a rope */
+  {const [px,pz]=[-42,3.7];layout.paths.push({pts:[[px-3.9,pz],[px+3.9,pz]],w:3.8});P.cylZ('logCol',.14,2.6,px-3.9,.14,pz);
+   [[-3.7,-1.8],[3.7,-1.8],[-3.7,1.8],[3.7,1.8]].forEach(([a,b])=>{P.box('timberDark',.16,1.1,.16,px+a,.55,pz+b);C_('dor_post_'+a+'_'+b,'prop',[px+a-.15,pz+b-.15,px+a+.15,pz+b+.15]);});
+   P.box('rope',7.4,.03,.03,px,.95,pz+1.8);}
+  /* the mine mouth: its own track up from the gap to the headframe's rails, a cart, tailings, lamps, the shaft sign */
+  track([[16.8,-80.2],[16.8,-86],[19,-89.5],[22,-91],[22.4,-95.6]]);
+  cart(16.8,-84.2,Math.PI/2,'ore_cart_gate');cart(10.8,-93.6,.3,'ore_cart_gate2',false);
+  tailings(25.4,-86,1.45,'tailings_gate');tailings(5,-90.5,1.15,'tailings_gate2');
+  put(crateStack,5,-94.9,.9,.9,'crates_gate_w');put(barrelGroup,18.6,-92.9,.7,.6,'barrels_gate');
+  lumber(24.4,-81.6,0,'lumber_gate');firePit(7,-84.6,'fire_gate');
+  {const [x,z]=[10.6,-83.6];bas('signMine',{map:signGen(512,128,(g,w,h)=>{g.fillStyle='#2a2d30';g.fillRect(0,0,w,h);g.fillStyle='#d6a23c';g.fillRect(8,8,w-16,h-16);g.fillStyle='#2a2d30';g.fillRect(14,14,w-28,h-28);
+     g.fillStyle='#e8dcc0';g.textAlign='center';g.font='800 46px "Pixelify Sans",Impact,sans-serif';g.fillText('No. 1 SHAFT',w/2,64);g.fillStyle='#d6a23c';g.font='500 19px "Pixelify Sans",monospace';g.fillText('ARGENT RIDGE SILVER CO.  ·  NO OPEN FLAME',w/2,100);grime(g,w,h,1500,.25,.06);})});
+   P.box('timberDark',.16,2.8,.16,x-1.5,1.4,z);P.box('timberDark',.16,2.8,.16,x+1.5,1.4,z);P.box('signMine',3.3,.82,.06,x,2.3,z+.1);C_('sign_gate','prop',[x-1.7,z-.2,x+1.7,z+.2]);}
   {const g=new NT.Group();g.name='Dressing_Props';P.build(g);root.add(g);}
+  /* lamps on the mine mouth, apart from the street's */
+  {const L=new Batch();[[9.4,-91.6,0],[20.6,-92.6,Math.PI],[11.2,-81.4,0]].forEach(([x,z,ry],i)=>{lampPost(L,x,z,ry);C_('lamp_gate_'+i,'prop',[x-.2,z-.2,x+.2,z+.2]);layout.lampsAt.push([x,z,ry]);});
+   const g=new NT.Group();g.name='Gate_Lamps';L.build(g);root.add(g);}
+  /* (the old snow drifts are gone: squashed spheres in the toon snow material, they were the
+     pale iridescent ovals over the snow and along the fence) */
 
-  /* ---- snow lying where the wind leaves it: against north walls, along the fence, out in the open */
-  group('Drifts',B=>{
-    const F=layout.map.playable_fence,clear=(x,z,r)=>Math.abs(z)>8+r&&!(Math.abs(x)<7+r&&z>0)&&!col.some(c=>x>c.rect[0]-r-1&&x<c.rect[2]+r+1&&z>c.rect[1]-r-1&&z<c.rect[3]+r+1)
-      &&!PATHS.some(p=>x>p[0]-r&&x<p[2]+r&&z>p[1]-r&&z<p[3]+r);
-    let made=0;
-    for(let i=0;i<2400&&made<150;i++){
-      const r=rr(1.2,3.4),x=rr(F.x0+3,F.x1-3),z=rr(F.z0+3,F.z1-3);
-      if(!clear(x,z,r))continue;
-      B.sph('snow',r,x,-r*.05,z,1,rr(.2,.36),rr(.55,.9),10);made++;
-    }
-    // banked up along the inside of the north and west fence
-    for(let x=F.x0+4;x<F.x1-4;x+=rr(5,9))B.sph('snow',rr(2,3.5),x,-.2,F.z0+1.2,1.6,.3,.5,10);
-    for(let z=F.z0+6;z<-9;z+=rr(5,9))B.sph('snow',rr(2,3),F.x0+1.2,-.2,z,.5,.3,1.6,10);
-  });
+  /* where the game lights the ground: each lamp's pool, falling a little in front of the lamp, and every fire */
+  layout.lamps=layout.lampsAt.map(([x,z,ry])=>[+(x+Math.cos(ry)*.6).toFixed(2),+(z-Math.sin(ry)*.6).toFixed(2)]).concat(layout.fires);
 
-  /* where the game can stand people, light the ground and plant trees: nothing here is solid */
-  layout.lamps=[];
-  for(let x=-70;x<=70;x+=14)layout.lamps.push([x+.6,5.8]);
-  for(let x=-63;x<=77;x+=14)if(!(Math.abs(x+24)<2.5||Math.abs(x-24)<2.5))layout.lamps.push([x-.6,-3.7]);
-  [[-33,-30],[18,-29.5],[30,24],[66,24],[-60,24],[-70,-30],[27,-45],[-18,11]].forEach(([x,z])=>layout.lamps.push([x-.8,z]));
+
+  /* the headframe model builds its own cart as an orange box with iron wheels on its rails (local -14, 0; rails along x).
+     Those triangles share merged meshes with the ore bin and the rails, so cut out just the cart's triangles, then put the mine cart there. */
+  {const hf=root.getObjectByName('mine_headframe');
+   if(hf){hf.traverse(o=>{if(!o.isMesh||!['rust','ore','iron'].includes(o.name))return;const g=o.geometry,p=g.attributes.position;if(!g.index)return;
+       const ix=g.index.array,keep=[];
+       for(let t=0;t<ix.length;t+=3){let cx=0,cy=0,cz=0;for(let k=0;k<3;k++){cx+=p.getX(ix[t+k])/3;cy+=p.getY(ix[t+k])/3;cz+=p.getZ(ix[t+k])/3;}
+         if(cx>-15.3&&cx<-12.7&&Math.abs(cz)<.9&&cy>(o.name==='iron'?.17:.12)&&cy<1.3)continue;keep.push(ix[t],ix[t+1],ix[t+2]);}
+       g.setIndex(keep);});
+     const CB=new Batch();CB.push(T(-14,0,0));cartBody(CB,true);CB.pop();CB.build(hf);}}
   return v;
 }
 
-return dressVillage(makeVillage());
+return (() => { const v = dressVillage(makeVillage());
+  // v2: the fences wore the kit's striped plank texture; give them weathered wood (posts darker). Only the fence groups.
+  const fw = MM.fenceWood, fp = MM.fencePost;
+  v.root.traverse(g => { if (g.name === 'Perimeter_Fence' || g.name === 'Yards') g.traverse(o => { if (!o.isMesh) return;
+    if (o.name === 'timber') o.material = fw; else if (o.name === 'timberDark') o.material = fp; }); });
+  return v; })();
 }
 const OUT = {
   name: 'Argent Ridge',
@@ -12689,15 +12810,15 @@ const OUT = {
   gap: 1.5,                                // how far behind B walks
   dist: 22, lookUp: 1.3,                   // the camera: the flats' angle, this far back
   reach: 2.4,                              // how near a door has to be to use it
-  arrive: [-76.5, .6], dorothy: [-80, 2.9],// inside the west gate: where they step down, and where she is left
+  arrive: [-44.5, .6], dorothy: [-42, 3.7],// inside the west gate: where they step down, and where she is left
   prints: 10,                              // seconds a footprint lasts in the snow
   // who stands about in the street, and what they have to say. Two with the same lines are talking to each other
   people: [
-    { at: [-34.4, -7.7], tall: 1.7, lines: [{ who: 'hand', text: "Don't stand in the road after the whistle, mister." }] },
-    { at: [7.3, -8.4], tall: 1.65, lines: [{ who: 'hand', text: "Pell's bunk's still made." }, { who: 'hand2', text: 'Then leave it made.' }] },
-    { at: [8.7, -8.1], tall: 1.72, lines: [{ who: 'hand', text: "Pell's bunk's still made." }, { who: 'hand2', text: 'Then leave it made.' }] }
+    { at: [-24, -4.4], tall: 1.7, lines: [{ who: 'hand', text: "Don't stand in the road after the whistle, mister." }] },
+    { at: [4.6, -16.2], tall: 1.65, lines: [{ who: 'hand', text: "Pell's bunk's still made." }, { who: 'hand2', text: 'Then leave it made.' }] },
+    { at: [5.9, -16.6], tall: 1.72, lines: [{ who: 'hand', text: "Pell's bunk's still made." }, { who: 'hand2', text: 'Then leave it made.' }] }
   ],
-  trees: { outside: 90, inside: 16, kinds: ['sprucesnow', 'frost', 'spruce', 'copse'] }
+  trees: { outside: 120, inside: 10, kinds: ['sprucesnow', 'frost', 'spruce', 'copse'] }
 };
 const WEST_NOTE = 'The road climbs west to the mountain pass. Nothing is built up there yet.';
 let outpost = null, outpostPlan = null, outpost3 = null;
@@ -12732,27 +12853,32 @@ function outpostMade() {
   const kinds = OUT.trees.kinds.filter(k => TREES[k]), F = M.F;
   M.trees = [];
   const tree = (x, z) => M.trees.push({ x, z, kind: kinds[Math.floor(rand() * kinds.length)], s: .75 + rand() * .5 });
-  for (let i = 0; i < OUT.trees.outside; i++) {
-    const side = Math.floor(rand() * 4), out = 2.5 + rand() * 22, along = rand();
-    const x = side < 2 ? F.x0 - 20 + along * (F.x1 - F.x0 + 40) : side === 2 ? F.x0 - out : F.x1 + out;
-    const z = side === 0 ? F.z0 - out : side === 1 ? F.z1 + out * .5 : F.z0 - 16 + along * (F.z1 - F.z0 + 26);
-    if (Math.abs(z) < 9 && (x < F.x0 || x > F.x1)) continue;             // not on the road in or out
-    tree(x, z);
+  for (let i = 0, made = 0; i < 1400 && made < OUT.trees.outside; i++) {
+    const x = F.x0 - 36 + rand() * (F.x1 - F.x0 + 72), z = F.z0 - 44 + rand() * (F.z1 - F.z0 + 64);
+    const out = Math.max(F.x0 - x, x - F.x1, F.z0 - z, z - F.z1);
+    if (out < 2.5 || arRoadDist(x, z) < 6) continue;
+    const G = GATE.F;
+    if (x > G.x0 - 5 && x < G.x1 + 5 && z > G.z0 - 2 && z < G.z1 + 6) continue;      // the mine mouth stays open
+    if (x > 4 && x < 24 && z < F.z0 && z > G.z1) continue;                            // and the way up to it
+    tree(x, z); made++;
   }
   for (let i = 0, made = 0; i < 600 && made < OUT.trees.inside; i++) {
     const x = F.x0 + 3 + rand() * (F.x1 - F.x0 - 6), z = F.z0 + 3 + rand() * (F.z1 - F.z0 - 6);
-    if (Math.abs(z) < 12 || (Math.abs(x) < 9 && z > 0)) continue;        // the streets stay clear
+    if (arRoadDist(x, z) < 6.5) continue;                                               // the street stays clear
+    if ((M.layout.paths || []).some(P => (P.pts || P).some(([px, pz]) => Math.hypot(px - x, pz - z) < 3))) continue;
     if (M.solid.some(R => x > R[0] - 2.4 && x < R[2] + 2.4 && z > R[1] - 2.4 && z < R[3] + 2.4)) continue;
     tree(x, z); M.solid.push([x - .35, z - .3, x + .35, z + .25]); made++;
   }
   return outpostPlan = M;
 }
-const outFree = (M, x, z) => x > M.F.x0 + OUT.body && x < M.F.x1 - OUT.body && z > M.F.z0 + OUT.body && z < M.F.z1 - OUT.body
-  && !M.solid.some(R => x > R[0] - OUT.body && x < R[2] + OUT.body && z > R[1] - OUT.body && z < R[3] + OUT.body);
+const outFree = (M, x, z) => { const F = inGate(x, z) ? GATE.F : M.F; return x > F.x0 + OUT.body && x < F.x1 - OUT.body && z > F.z0 + OUT.body && z < F.z1 - OUT.body
+  && !M.solid.some(R => x > R[0] - OUT.body && x < R[2] + OUT.body && z > R[1] - OUT.body && z < R[3] + OUT.body); };
 // at: 'west' (the gate), a building's id (its door), or [x, z]
 function openOutpost(at) {
   const M = outpostMade(), d = typeof at === 'string' && M.doors.find(d => d.id === at);
-  const [x, z] = d ? d.foot : Array.isArray(at) ? at : OUT.arrive;
+  let [x, z] = d ? d.foot : Array.isArray(at) ? at : OUT.arrive;
+  // a place saved before the camp was rebuilt (Dec 16) may be in a wall now, or outside the fence
+  if (!d && Array.isArray(at) && !outFree(M, x, z)) [x, z] = inGate(x, z) ? GATE.arrive : OUT.arrive;
   const one = (key, x, z) => ({ sheet: A[key], img: IMG[key], scale: SCALE[key], x, z, oct: 2, phase: 0, moving: false });
   where.map = 'outpost'; where.zone = 'camp'; where.at = [x, z];
   ui.dialog = null; ui.near = null; ui.alarm = null; actBox.hidden = true;
@@ -12783,7 +12909,6 @@ function updateOutpost(dt) {
   // The gates: one way out needs Dorothy, the other is not there yet
   if (Math.abs(c.z) < 5 && !(ui.toastT > 0)) {
     if (dx < 0 && c.x < M.F.x0 + 1 && !flags.lockerOpened) toast('Sled raiders run the road west. Not on foot: take Dorothy.');
-    if (dx > 0 && c.x > M.F.x1 - 1) toast('The river road is shut. Nothing is built past it yet.');
   }
   // B walks where Clive walked, a pace behind
   if (moved) {
@@ -12819,10 +12944,16 @@ function updateOutpost(dt) {
     O.near = { pass: true, label: 'Take the road west', x: O.M.F.x0 + 1, z: c.z, up: 3 };
   if (!O.near && Math.hypot(MINE.headframe[0] - c.x, MINE.headframe[1] - c.z) < 3)
     O.near = { mine: true, label: flags.mineCleared ? 'Go back down the mine' : 'Take the cage down', x: MINE.headframe[0], z: MINE.headframe[1] - 1.5, up: 4 };
+  if (!O.near && !inGate(c.x, c.z) && c.z < M.F.z0 + 2.6 && c.x > TOWN_GAP[0] && c.x < TOWN_GAP[1])
+    O.near = { site: 'gate', label: 'Up to the mine', x: c.x, z: M.F.z0, up: 3 };
+  if (!O.near && inGate(c.x, c.z) && c.z > GATE.F.z1 - 2.2 && c.x > GATE.gap[0] && c.x < GATE.gap[1])
+    O.near = { site: 'town', label: 'Back down to the camp', x: c.x, z: GATE.F.z1, up: 3 };
+  // walking on into the gap goes through it, the same as E
+  if (O.near && O.near.site && !fade && ((O.near.site === 'gate' && dy < 0 && c.z < M.F.z0 + 1) || (O.near.site === 'town' && dy > 0 && c.z > GATE.F.z1 - 1))) { outpostAct(); return; }
   if (!O.near && Math.hypot(OUT.dorothy[0] - c.x, OUT.dorothy[1] - c.z) < 4.2)
     O.near = { ride: true, label: 'Dorothy', x: OUT.dorothy[0], z: OUT.dorothy[1], up: 3.4 };
   actBox.hidden = menu.open || (!O.near && c.moving);
-  document.getElementById('actInspect').textContent = O.near ? (O.near.ride ? 'Ride' : O.near.talk ? 'Talk' : O.near.mine ? 'Descend' : 'Enter') : 'Confer';
+  document.getElementById('actInspect').textContent = O.near ? (O.near.ride ? 'Ride' : O.near.talk ? 'Talk' : O.near.mine ? 'Descend' : O.near.site ? 'Go' : 'Enter') : 'Confer';
   document.getElementById('actPick').hidden = true;
 }
 // A foot comes down: a mark in the snow, to one side of the way they are going
@@ -12839,8 +12970,19 @@ function outpostAct() {
   if (n.door) return enterVillageBuilding(n.door);
   if (n.talk) return startTalk(n.talk);
   if (n.mine) return startFade(() => openMine());
+  if (n.site) return startFade(() => outpostSite(n.site));
   if (n.pass) return startRunner({ kind: 'west', dir: -1 });
   openTravel();                               // Dorothy: where to
+}
+// Between the camp and the mine mouth (Dec 16): the same scene, two places, a fade between
+function outpostSite(to) {
+  const O = outpost; if (!O) return;
+  const [x, z] = to === 'gate' ? GATE.arrive : [14, O.M.F.z0 + 2.4];
+  O.clive.x = x; O.clive.z = z; O.clive.oct = to === 'gate' ? 6 : 2; O.clive.moving = O.b.moving = false;
+  O.b.x = x - .5; O.b.z = z + (to === 'gate' ? .9 : -.9);
+  O.trail = [{ x: O.b.x, z: O.b.z, d: 0 }, { x, z, d: 1 }]; O.prints.length = 0; O.near = null;
+  where.at = [x, z];
+  toast(to === 'gate' ? 'The mine mouth. The cage waits under the headframe.' : 'Back down into Argent Ridge.');
 }
 // Keys in the outpost. Returns true when the key was for the place and not for walking.
 function outpostKey(e) {
@@ -12856,15 +12998,8 @@ function initOutpost3() {
   const cam = new THREE.PerspectiveCamera(CAM.fov, 16 / 9, .5, 600);
   const hemi = new THREE.HemisphereLight(0xffffff, 0xffffff, .55), sun = new THREE.DirectionalLight(0xffffff, .75);
   scene.add(hemi, sun, sun.target, M.root);
-  // The snow goes on past the fence, in the same texture the model's own ground wears
-  const own = M.root.getObjectByName('ground');
-  if (own) {
-    const g = new THREE.PlaneGeometry(1600, 1600), uv = g.attributes.uv;
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 1600, uv.getY(i) * 1600);
-    const far = new THREE.Mesh(g, own.material);
-    far.rotation.x = -Math.PI / 2; far.position.y = -.22;
-    scene.add(far);
-  }
+  // The ground: the flats' pixel snow, tundra patches, and the hills round the camp (arTerrain)
+  scene.add(arTerrain());
   // People are paper here as well: an upright cut-out, a shadow under it, and a
   // faint copy that only shows where a building is in the way.
   const quad = new THREE.PlaneGeometry(1, 1); quad.translate(0, .5, 0);
@@ -12902,7 +13037,7 @@ function initOutpost3() {
     for (const q of o.behind ? [o.mesh, o.behind] : [o.mesh]) { q.scale.set(w, h, 1); q.position.set(x - (flip ? sw - ax : ax) * m + w / 2, 0, z); }
     // A low sun stretches it and leans it away from itself; it never strays far
     // enough to come off whoever is casting it
-    const lean = Math.min(14, wide * .3) * (1 - sunElevO * .55), st = 1 + (1 - sunElevO) * .4;
+    const lean = Math.min(14, wide * .25) * (1 - sunElevO * .55), st = 1 + (1 - sunElevO) * .4;
     o.shadow.scale.set(wide, 1, wide * .5 * st); o.shadow.position.set(x - sunDXo * lean, .07, z - sunDZo * lean);
   }
   const clive = paper(IMG.gun, true), kid = paper(IMG.b, true), hull = paper(IMG.dorEmpty), gun = paper(IMG.dorGun);
@@ -12927,8 +13062,21 @@ function initOutpost3() {
       for (let x = 0; x < 128; x += 8) { g.fillStyle = x % 16 ? '#b9b6ae' : '#8f8c86'; g.fillRect(x, 0, 8, 128); }
       g.fillStyle = 'rgba(120,70,40,.25)'; for (let k = 0; k < 30; k++) g.fillRect(hash2(k, 1) * 128, hash2(k, 2) * 128, 6, 14);
       const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.encoding = THREE.sRGBEncoding; return tx; })();
-    const wood = new THREE.MeshLambertMaterial({ map: boards('#6b5a48') }), woodDark = new THREE.MeshLambertMaterial({ map: boards('#4a3d31') });
-    const roofMat = new THREE.MeshLambertMaterial({ map: tin, side: THREE.DoubleSide }), tarMat = new THREE.MeshLambertMaterial({ color: 0x3a3634, side: THREE.DoubleSide });
+    const arBwWood = (base, dk, lt, seed) => { const c = document.createElement('canvas'); c.width = 64; c.height = 64; const g = c.getContext('2d');
+      for (let y = 0; y < 64; y++) { const row = Math.floor(y / 8), v = (hash2(row, seed) - .5) * .16; g.fillStyle = base; g.fillRect(0, y, 64, 8);
+        g.fillStyle = v > 0 ? lt : dk; g.globalAlpha = Math.abs(v) * 2.2; g.fillRect(0, y, 64, 8); g.globalAlpha = 1;
+        for (let x = 0; x < 64; x++) { const n = hash2(x + row * 64, y + seed); if (n < .16) { g.fillStyle = dk; g.globalAlpha = .35; g.fillRect(x, y, 1, 1); g.globalAlpha = 1; } else if (n > .9) { g.fillStyle = lt; g.globalAlpha = .25; g.fillRect(x, y, 1, 1); g.globalAlpha = 1; } }
+        g.fillStyle = dk; g.fillRect(0, y + 7, 64, 1);
+        const jx = Math.floor(hash2(row, seed + 3) * 64); g.fillRect(jx, y, 1, 7); }
+      for (let k = 0; k < 40; k++) { g.fillStyle = 'rgba(40,30,22,.25)'; g.fillRect(Math.floor(hash2(k, seed) * 64), Math.floor(hash2(seed, k) * 64), 1, 2 + Math.floor(hash2(k, k) * 4)); }
+      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.encoding = THREE.sRGBEncoding; return t; };
+    const arTin = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+      const pal = ['#7a4630', '#8a5236', '#6a3d2b', '#95593a'];
+      for (let x = 0; x < 64; x++) { const rib = x % 8; g.fillStyle = rib < 2 ? '#a3663f' : rib < 4 ? pal[(x >> 3) % 4] : rib < 6 ? '#6e3f2c' : '#54301f'; g.fillRect(x, 0, 1, 64); }
+      for (let k = 0; k < 70; k++) { g.fillStyle = hash2(k, 7) < .6 ? 'rgba(50,32,24,.45)' : 'rgba(150,110,80,.3)'; g.fillRect(Math.floor(hash2(k, 1) * 64), Math.floor(hash2(k, 2) * 64), 1 + Math.floor(hash2(k, 3) * 2), 2 + Math.floor(hash2(k, 4) * 5)); }
+      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.encoding = THREE.sRGBEncoding; return t; })();
+    const wood = new THREE.MeshLambertMaterial({ map: arBwWood('#6a5947', '#3e332a', '#8a7660', 2) }), woodDark = new THREE.MeshLambertMaterial({ map: arBwWood('#564838', '#332a22', '#75634f', 5) });
+    const roofMat = new THREE.MeshLambertMaterial({ map: arTin, side: THREE.DoubleSide }), tarMat = new THREE.MeshLambertMaterial({ map: arTin, side: THREE.DoubleSide });   // rusty corrugated tin
     const conc = new THREE.MeshLambertMaterial({ color: 0x9a968e }), dark = new THREE.MeshBasicMaterial({ color: 0x0c0a09 }), beam = new THREE.MeshLambertMaterial({ color: 0x3b2d22 });
     const snow = new THREE.MeshLambertMaterial({ color: 0xeef2f7 });
     const G = new THREE.Group(), [hx, hz] = MINE.headframe;
@@ -12956,15 +13104,15 @@ function initOutpost3() {
     hill.scale.set(16, 9, 9); hill.position.set(-6, -1.5, -12); G.add(hill);
     const rockHill = hill.clone(); rockHill.material = new THREE.MeshLambertMaterial({ color: 0x6b5a4c }); rockHill.scale.set(12, 7.5, 7); rockHill.position.set(-2, -1.4, -9.5); G.add(rockHill);
     // concrete pier at the front, with its dark mouth where the cage drops
-    box(4.2, 5.2, 3.6, conc, -6.5, 0, -2.6);
+    box(4.2, 5.2, 3.6, wood, -6.5, 0, -2.6);   // weathered plank siding (was bare concrete)
     const mouth = box(1.4, 2.2, .1, dark, -6.5, .2, -.79);
     // Mack's elevator: the cage itself, stood right over the shaft hole in the headframe's concrete collar
     // (outpost.js mine_headframe at (-62, -48): a 3.6 m pad 0.4 m high, the 2 m black hole in the middle),
     // about 3 m wide (over the 2 m hole, inside the 3.6 m pad) and 6.4 m tall, inside the legs. The collar is already solid
     // ground in the layout, and "Take the cage down" is still asked for from the foot of it (MINE.headframe).
-    { const A = ELEV_TOP, apron = new THREE.Mesh(new THREE.BoxGeometry(3.6, .42, A.z - -46.1 + 1.0), new THREE.MeshLambertMaterial({ color: 0x9a968e }));
-      apron.position.set(-62, .21, (A.z + 1.0 + -46.1) / 2); scene.add(apron); }      // the collar's concrete, carried forward under it
-    wantModel('mine_elevator_top', M => { const H = 6.4, e = propCopy(M, H); e.position.set(-62, .42, ELEV_TOP.z); scene.add(e); });
+    { const A = ELEV_TOP, cf = GATE_XZ[1] + 1.9, apron = new THREE.Mesh(new THREE.BoxGeometry(3.6, .42, A.z - cf + 1.0), new THREE.MeshLambertMaterial({ color: 0x9a968e }));
+      apron.position.set(GATE_XZ[0], .21, (A.z + 1.0 + cf) / 2); scene.add(apron); }      // the collar's concrete, carried forward under it
+    wantModel('mine_elevator_top', M => { const H = 6.4, e = propCopy(M, H); e.position.set(GATE_XZ[0], .42, ELEV_TOP.z); scene.add(e); });
     // the long shed, up on trestles from the pier to the hill
     box(11, 3.4, 4.6, wood, -3.2, 5.2, -3.2);
     for (let k = 0; k < 6; k++) box(.3, 5.2, .3, beam, -3.2 + k * 1.8, 0, -2.6), box(.3, 5.2, .3, beam, -3.2 + k * 1.8, 0, -5.2);
@@ -12975,6 +13123,12 @@ function initOutpost3() {
     box(5.2, 6.5, 5, woodDark, 3.2, 3.2, -6.4);
     gable(5.2, 5.4, 9.7, 1.8, 3.2, -6.4, roofMat, false);
     box(2.6, 4.6, .05, dark, 4.6, 4.4, -3.89).visible = false;
+    { const trim = new THREE.MeshLambertMaterial({ map: arBwWood('#2f2722', '#1e1916', '#463a31', 8) });
+      // the pier's doorway and the tall shed's doorway: dark plank trim
+      for (const [x, y, z, w, h] of [[-6.5, .2, -.72, 1.4, 2.2]]) { box(w + .36, .18, .1, trim, x, y + h, z); box(.18, h + .18, .1, trim, x - w / 2 - .09, y, z); box(.18, h + .18, .1, trim, x + w / 2 + .09, y, z); }
+      box(1.7, .16, .1, trim, 4.6, 6.9, -3.84); box(.16, 2.6, .1, trim, 4.6 - .93, 4.4, -3.84); box(.16, 2.6, .1, trim, 4.6 + .93, 4.4, -3.84);
+      // snow lying along the foot of the tin roof slopes
+      box(5.4, .1, .7, snow, 3.2, 9.72, -6.4 - 2.55); box(5.4, .1, .7, snow, 3.2, 9.72, -6.4 + 2.55); }
     for (let k = 0; k < 3; k++) box(.55, 1.6, .05, dark, 5.2, 4.6 + k * 1.9, -3.88);              // the stack of windows on its face
     // the ore bin on top, open-framed
     box(3.4, 3.2, 3.2, woodDark, 6, 9.8, -9);
@@ -13014,10 +13168,49 @@ function initOutpost3() {
         tinted.push(mats[t.kind] = new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: .45, side: THREE.DoubleSide }));
       }
       const h = d.world * t.s * m0, mesh = new THREE.Mesh(quad, mats[t.kind]), sh = new THREE.Mesh(blob, blobMat);
-      mesh.scale.set(h * d.w / d.h, h * OUT.stretch, 1); mesh.position.set(t.x, 0, t.z);
-      sh.scale.set(h * .34, 1, h * .17); sh.position.set(t.x, .06, t.z);
+      const ty = arGroundY(t.x, t.z);
+      mesh.scale.set(h * d.w / d.h, h * OUT.stretch, 1); mesh.position.set(t.x, ty - .1, t.z);
+      sh.scale.set(h * .34, 1, h * .17); sh.position.set(t.x, ty + .06, t.z);
       scene.add(mesh, sh);
-      treeShadows.push({ sh, x: t.x, z: t.z, w: h * .34 });
+      treeShadows.push({ sh, x: t.x, z: t.z, y: ty, w: h * .34 });
+    }
+  }
+  // Dec 16: the flats' look on the camp. The mud street and dirt paths; tents off the flats' own
+  // tent model; the flats' 3D crags and painted rocks on the slopes; smoke off the fires.
+  scene.add(arRoadMesh(M.layout.paths));
+  const smokes = [];
+  {
+    const blobAt = (x, z, w, d) => { const sh = new THREE.Mesh(blob, blobMat); sh.scale.set(w, 1, d); sh.position.set(x, arGroundY(x, z) + .06, z); scene.add(sh); };
+    for (const [x, z, ry] of M.layout.tents || []) {
+      wantModel('tent', Mdl => { const t = propCopy(Mdl, 0, 3.6); t.position.set(x, 0, z); t.rotation.y = ry; scene.add(t); });
+      blobAt(x, z, 4.4, 2.8);
+    }
+    const CRAGS = [[-56, -40, 5.5, 'cragA', .3], [-61, -12, 4.2, 'cragB', 1.2], [49, -52, 6.5, 'cragC', 2], [51, -22, 4.4, 'cragD', .7],
+      [-5, -100, 5.5, 'cragB', .4], [35, -98, 6.5, 'cragA', 2.4], [-9, -82, 4.5, 'cragC', 1], [-57, 14, 3.2, 'cragA', 2], [45, 8, 3, 'cragD', 0],
+      [33, -86, 4, 'cragC', 1.7], [-3, -88, 3.6, 'cragD', 2.8], [-20, -82, 5, 'cragA', .9], [46, -76, 5.5, 'cragB', 1.4]];
+    for (const [x, z, tall, kind, ry] of CRAGS) {
+      if (!MODEL_SRC[kind]) continue;
+      wantModel(kind, Mdl => { const c = propCopy(Mdl, tall); c.position.set(x, arGroundY(x, z) - .25, z); c.rotation.y = ry; scene.add(c); });
+      blobAt(x, z, tall * 1.3, tall * .8);
+    }
+    // loose scree: the flats' painted rocks, stood on the slopes outside the fences
+    let sd = 4471; const rnd = () => (sd = (sd * 1664525 + 1013904223) % 4294967296) / 4294967296;
+    const spots = [];
+    for (let i = 0; i < 1600 && spots.length < 160; i++) {
+      const x = -75 + rnd() * 135, z = -125 + rnd() * 150, y = arGroundY(x, z);
+      if (y < .25 || y > 8) continue;
+      spots.push([x, y, z, .35 + rnd() * .8]);
+    }
+    const rk = rockCutouts(spots, new THREE.Color(0xffffff));
+    rk.traverse(o => { if (o.material) tinted.push(o.material); });
+    scene.add(rk);
+    // smoke off every fire: soft puffs that rise, drift and thin out
+    const sc = document.createElement('canvas'); sc.width = sc.height = 32;
+    { const g = sc.getContext('2d'), gr = g.createRadialGradient(16, 16, 1, 16, 16, 15); gr.addColorStop(0, 'rgba(255,255,255,.85)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); }
+    const smokeTex = new THREE.CanvasTexture(sc);
+    for (const [x, z] of M.layout.fires || []) for (let k = 0; k < 7; k++) {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, color: 0xb9c2cf, transparent: true, depthWrite: false, opacity: 0 }));
+      s.renderOrder = 5; scene.add(s); smokes.push({ s, x, z, t: k / 7 });
     }
   }
   // Lamps: a pool of warm light on the snow under each one, after dark
@@ -13073,9 +13266,9 @@ function initOutpost3() {
       const dark = .34 + S.elev * .3;
       blobMat.color.setRGB(1 - dark, 1 - dark * .93, 1 - dark * .78);
       blobMat.opacity = .25 + S.si * .55;
-      for (const { sh, x, z, w } of treeShadows) {
-        const lean = Math.min(14, w * .5) * (1 - sunElevO * .55), st = 1 + (1 - sunElevO) * .4;
-        sh.scale.set(w, 1, w * .5 * st); sh.position.set(x - sunDXo * lean, .06, z - sunDZo * lean);
+      for (const { sh, x, z, y, w } of treeShadows) {
+        const lean = Math.min(14, w * .25) * (1 - sunElevO * .55), st = 1 + (1 - sunElevO) * .4;
+        sh.scale.set(w, 1, w * .5 * st); sh.position.set(x - sunDXo * lean, (y || 0) + .06, z - sunDZo * lean);
       }
       lin(mixHex(0xffffff, S.tint, .85), tint);
       for (const o of papers) o.mat.color.copy(tint);
@@ -13089,6 +13282,7 @@ function initOutpost3() {
         if (fall[i * 3] > BOX[0]) fall[i * 3] -= BOX[0];
       }
       fallGeo.attributes.position.needsUpdate = true;
+      for (const q of smokes) { q.t = (q.t + dt * .16) % 1; const t = q.t, w = .5 + t * 1.9; q.s.position.set(q.x + t * 1.5, .4 + t * 4.4, q.z - t * .5); q.s.scale.set(w, w, 1); q.s.material.opacity = .45 * Math.sin(t * Math.PI); }
       flakes3.position.set(c.x - BOX[0] / 2, 0, c.z - BOX[2] * .62);
       // footprints
       marks.forEach((q, i) => {
@@ -13104,8 +13298,11 @@ function initOutpost3() {
         stand(folk[i], q.at[0], q.at[1], [0, 0, N.w, N.h, N.w / 2, 0, false], q.tall / N.h, .7);
         folk[i].mat.color.copy(spriteTint(q.at[0], q.at[1]));
       });
-      cam.position.set(c.x, OUT.lookUp + Math.sin(p) * OUT.dist, c.z + Math.cos(p) * OUT.dist);
-      cam.lookAt(c.x, OUT.lookUp, c.z);
+      // the mine mouth has the camera brought in close, looking a little ahead, so the headframe looms
+      const gate = inGate(c.x, c.z), cd = gate ? GATE.dist : OUT.dist, cl = gate ? GATE.lookUp : OUT.lookUp, ca = gate ? GATE.ahead : 0;
+      const pp = gate ? GATE.pitch : p;
+      cam.position.set(c.x, cl + Math.sin(pp) * cd, c.z - ca + Math.cos(pp) * cd);
+      cam.lookAt(c.x, cl, c.z - ca);
       const m = OUT.tall / 146;
       for (const [o, ch] of [[clive, c], [kid, O.b]]) {
         const show = ch === c || roster.with.b;
@@ -13158,7 +13355,7 @@ function renderOutpost() {
   if (menu.t !== 0) return;
   ctx.textBaseline = 'alphabetic';
   ctx.font = '600 16px "Bagnard", serif'; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(242,236,224,.7)';
-  ctx.fillText(OUT.name, 18, 28);
+  ctx.fillText(outpostName(), 18, 28);
   if (O.near && !talk && !fade) {
     const n = O.near, [hx, hy] = project(n.x, n.up, n.z);
     ctx.font = '600 14px "Bagnard", serif';
@@ -13193,7 +13390,7 @@ const MINE = {
   dist: 15, lookUp: 1.1,                   // the camera: closer than in the camp, it is a tight place
   reach: 2.2,
   every: [24, 40],                         // metres walked between turned miners
-  headframe: [-62, -43.6],                 // where in Argent Ridge the cage comes up (foot of the headframe)
+  headframe: [GATE_XZ[0], GATE_XZ[1] + 4.4],  // where the cage comes up: the mine mouth, at the foot of the headframe
   ambush: 3.2,                             // how near a bounty's room you get before it comes for you
   foreman: 4.2
 };
@@ -13223,13 +13420,13 @@ function openMine(at) {
 }
 // Mack's mine elevator at Argent Ridge: in line with the shaft hole (x -62), brought out from under the shed
 // (Nov 20, "bring the blue shelf out from the wall a bit") so it shows whole; solid, on a concrete apron
-const ELEV_TOP = { z: -43.9, rect: [-63.7, -44.9, -60.3, -42.9] };
+const ELEV_TOP = { z: GATE_XZ[1] + 4.1, rect: [GATE_XZ[0] - 1.7, GATE_XZ[1] + 3.1, GATE_XZ[0] + 1.7, GATE_XZ[1] + 5.1] };
 // Back up the cage, to the foot of the headframe
 function leaveMine() {
   startFade(() => {
     roster.ally = mine && mine.allyWas && roster.with[mine.allyWas] ? mine.allyWas : 'b';
     mine = null;
-    openOutpost(MINE.headframe);
+    openOutpost(GATE.foot.slice());           // up the cage, out in front of it at the mine mouth
     toast(flags.mineCleared ? 'Daylight. The cage rattles to a stop. The mine is quiet behind you.' : 'Back up the cage. The mine is still down there.');
   });
 }
@@ -14809,7 +15006,7 @@ function initAdventurePass3() {
   }
   const clive = paper(IMG.gun), kid = paper(IMG.b), dahl = paper(NPCIM.dahliaWalk || NPCIM.dahlia);
   const advLit = { c: new THREE.Color(1, 1, 1), n: 0, loc: null };   // the light of the location on the cut-outs (paperLight), now and then
-  let activeKey = null, active = null, locationError = null, camY = 0, lastMood = null, wildPitch = CAM.pitch;
+  let activeKey = null, active = null, locationError = null, camY = 0, lastMood = null;
   function moodForClock() {
     const h = clock.h;
     return h < 5 || h >= 21 ? 'night' : h < 7 || h >= 18 ? 'dusk' : 'grey';
@@ -14854,29 +15051,7 @@ function initAdventurePass3() {
       cam.aspect = W / H; cam.updateProjectionMatrix();
       camY += (y - camY) * .12;
       const viewDist = PASS.wildDist;
-      // the West Wild's canyons and stacked cliff rocks sat between the usual 44° camera and
-      // Clive for most of the walk from Little Falls to the plateau. Where that line of sight
-      // is blocked, the camera eases toward a steeper angle just enough to clear it; in the
-      // open meadow it stays as it was. Other locations keep the old angle.
-      let pitch = CAM.pitch;
-      if (O.location === 'westWild') {
-        const look = PASS.lookUp, maxPitch = 64 * Math.PI / 180;
-        let needTan = Math.tan(CAM.pitch);
-        const hAt = (x, z) => active.occluderHeight ? active.occluderHeight(x, z) : active.heightAt(x, z);
-        for (let t = 2; t <= viewDist * .92; t += 1.4) {
-          const rise = hAt(c.x, c.z + t) - (y + look) + 2.4;
-          if (rise > 0) needTan = Math.max(needTan, rise / t);
-        }
-        const target = Math.min(Math.atan(needTan), maxPitch);
-        wildPitch += (target - wildPitch) * .14;
-        pitch = wildPitch;
-      } else wildPitch = CAM.pitch;
-      cam.position.set(c.x, camY + PASS.lookUp + Math.sin(pitch) * viewDist, c.z + Math.cos(pitch) * viewDist);
-      if (O.location === 'westWild') {
-        const hAt = (x, z) => active.occluderHeight ? active.occluderHeight(x, z) : active.heightAt(x, z);
-        const clearY = hAt(cam.position.x, cam.position.z) + 2.5;
-        if (cam.position.y < clearY) cam.position.y += (clearY - cam.position.y) * .22;
-      }
+      cam.position.set(c.x, camY + PASS.lookUp + Math.sin(CAM.pitch) * viewDist, c.z + Math.cos(CAM.pitch) * viewDist);
       cam.lookAt(c.x, camY + PASS.lookUp, c.z);
       const m = OUT.tall / 146;
       stand(clive, c.x, y, c.z, walkFrame(A.gun, c), m * SCALE.gun);
@@ -15863,7 +16038,7 @@ function slots() {
 }
 const placeName = () => where.inside && BUILDINGS[where.inside] ? BUILDINGS[where.inside].name :
   where.map === 'mine' ? MINE.name : where.map === 'pass' ? (pass && pass.adventure ? ADVENTURE_NAMES[pass.location] : PASS.name) :
-  where.map === 'outpost' ? OUT.name : ZONES[where.zone].name;
+  where.map === 'outpost' ? outpostName() : ZONES[where.zone].name;
 const envelopeNow = () => packSave({ playtime: stats.time, summary: { chapter: story.chapter, level: prog.level, where: placeName() } });
 // A save is in (or a new game has been dealt): settle everything that hangs off it
 function afterLoad() {
@@ -20333,7 +20508,7 @@ function initRunner3() {
   function cutout(tex) {
     const mat = spriteMat(tex), mesh = new T.Mesh(quad, mat);
     const shadow = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: shadeTex, transparent: true, depthWrite: false, opacity: .55 }));
-    shadow.rotation.x = -Math.PI / 2; shadow.renderOrder = 2;
+    shadow.rotation.x = -Math.PI / 2; shadow.renderOrder = 2; shadow.material.polygonOffset = true; shadow.material.polygonOffsetFactor = -2; shadow.material.polygonOffsetUnits = -4;
     mesh.visible = shadow.visible = false;
     scene.add(mesh, shadow);
     const o = { mesh, mat, shadow, base: new T.Color(1, 1, 1) };
@@ -20387,7 +20562,7 @@ function initRunner3() {
     o.mat.uniforms.uFlip.value = flip ? 1 : 0;
     o.shadow.visible = true;
     o.shadow.scale.set(w * wpa * .9, 70 + up * .2, 1);
-    o.shadow.position.set(x, gy + 4, z + 6);
+    o.shadow.position.set(x, gy + .6, z);                 // on the ground under it (was a fixed lift and a step toward the camera)
     o.shadow.material.opacity = .55 / (1 + up / 140);
   }
 
@@ -21966,7 +22141,8 @@ function initWorld3() {
     const g = new THREE.Group();
     for (const [m, k] of [[shadowMatSoft, 1.5], [shadowMat, 1]]) {
       const d = new THREE.Mesh(disc, m);
-      d.rotation.x = -Math.PI / 2; d.scale.setScalar(k); d.renderOrder = 2;
+      d.rotation.x = -Math.PI / 2; d.scale.setScalar(k); d.renderOrder = 1;          // under the cut-out (2), never over its foot
+      m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4;    // and never sunk into the slope
       g.add(d);
     }
     return g;
@@ -21997,7 +22173,7 @@ function initWorld3() {
     const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: .45, side: THREE.DoubleSide, color: 0xe9eef6 });
     mat.userData.lift = lift || 1;        // how much of the sky's colour this one takes
     billMats.push(mat);
-    const mesh = new THREE.Mesh(quad, mat);
+    const mesh = new THREE.Mesh(quad, mat); mesh.renderOrder = 2;
     const shadow = makeShadow();
     scene.add(mesh); scene.add(shadow);
     return { mesh, shadow, tex, mat };
@@ -22020,10 +22196,11 @@ function initWorld3() {
     o.shadow.visible = true;
     // The shadow sits under the feet. A low sun leans it, but never far
     // enough to come off the thing casting it.
-    const lean = Math.min(14, h * .05) * (1 - sunElev * .55);
+    const lean = Math.min(14, h * .05, shadowW * .25) * (1 - sunElev * .55);      // never more than a quarter of its base off it
     const st = 1 + (1 - sunElev) * .4;
     o.shadow.scale.set(shadowW, 1, shadowW * .55 * st);
-    o.shadow.position.set(x - sunDX * lean, y + 3.5, z - sunDZ * lean);
+    const sx = x - sunDX * lean, sz = z - sunDZ * lean;
+    o.shadow.position.set(sx, heightAt(sx, sz) + .6, sz);                          // on the ground where it falls, not a fixed lift
   }
 
   const chars = {
@@ -22289,6 +22466,12 @@ function initWorld3() {
         setFrame(o, R.sx, 0, R.sw, R.sh, IMG.rocks.naturalWidth, IMG.rocks.naturalHeight, false);
         place(o, r.x, r.y, R.sw * s, R.sh * s, R.ax * s, R.sw * s * .55);
         o.mesh.position.y -= (R.sh - R.ay) * s * UPRIGHT;   // the frame runs on below the rock's foot
+        // the shadow under where the rock really meets the ground (its alpha), sized to that base, not the anchor and the frame
+        const Rf = rockFoot(R);
+        if (Rf) {
+          const bw = Rf.bw * s * 1.15, lean = Math.min(14, bw * .25) * (1 - sunElev * .55), sx = r.x + (Rf.cx - R.ax) * s - sunDX * lean, sz = r.y - sunDZ * lean;
+          o.shadow.scale.set(bw, 1, bw * .55 * (1 + (1 - sunElev) * .4)); o.shadow.position.set(sx, heightAt(sx, sz) + .6, sz);
+        }
         o.shadow.visible = r.solid;
       });
       // Herbs
@@ -22486,6 +22669,8 @@ const DEBUG_JUMPS = [
     go: () => { parkOnTheFlats(); openOutpost('west'); story.chapter = 'camp'; flags.reachedCamp = true; startTalk(TALK.arrive); } },
   { label: 'Argent Ridge: town (level 8)', upto: 'ridge', level: 8,
     go: () => { parkOnTheFlats(); openOutpost('west'); } },
+  { label: 'Argent Ridge: the mine mouth (level 8)', upto: 'ridge', level: 8,
+    go: () => { parkOnTheFlats(); openOutpost(GATE.arrive.slice()); } },
   { label: 'Argent Ridge: saloon (level 8)', upto: 'ridge', level: 8,
     go: () => { parkOnTheFlats(); openOutpost('saloon'); enterVillageBuilding('saloon'); } },
   { label: 'Argent Ridge: bunkhouse (level 8)', upto: 'ridge', level: 8,
